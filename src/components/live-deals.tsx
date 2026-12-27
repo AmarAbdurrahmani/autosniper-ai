@@ -115,7 +115,7 @@ export function HeroAlert({ showcase }: { showcase: HeroCar[] }) {
             exit={{ opacity: 0, x: -70 }}
             transition={{ duration: 0.32, ease: "easeInOut" }}
           >
-            <div className="relative aspect-[16/9] bg-linear-to-br from-telegram/50 to-[#0a1a30]">
+            <div className="relative h-64 md:h-72 bg-linear-to-br from-telegram/50 to-[#0a1a30]">
               {car.imageUrl && (
                 <Image
                   src={car.imageUrl.replace("/480x360.", "/1280x960.")}
@@ -129,14 +129,14 @@ export function HeroAlert({ showcase }: { showcase: HeroCar[] }) {
               )}
             </div>
             <div className="p-4 sm:p-5">
-              <h2 className="line-clamp-1 text-lg font-semibold">{car.title}</h2>
-              <p className="mt-0.5 text-sm text-sky-100">{MARKET_NAMES[car.market] ?? car.market} • {car.year} • {num(car.km)} km</p>
-              <p className="mt-3 text-3xl font-bold tabular-nums">{main} <span className="text-base font-normal whitespace-nowrap text-sky-100">{converted}</span></p>
-              <p className="mt-1 text-sm font-medium text-sky-300 tabular-nums">−{num(car.marketPriceChf - car.priceChf)} CHF nën çmimin e tregut</p>
-              <dl className="mt-3 space-y-1.5 border-t border-white/15 pt-3 text-sm">
+              <h2 className="line-clamp-1 text-xl font-semibold md:text-2xl">{car.title}</h2>
+              <p className="mt-1 text-base text-sky-100">{MARKET_NAMES[car.market] ?? car.market} • {car.year} • {num(car.km)} km</p>
+              <p className="mt-3 text-4xl font-bold tabular-nums md:text-5xl">{main} <span className="text-lg font-normal whitespace-nowrap text-sky-100">{converted}</span></p>
+              <p className="mt-2 text-lg font-medium text-sky-300 tabular-nums">−{num(car.marketPriceChf - car.priceChf)} CHF nën çmimin e tregut</p>
+              <dl className="mt-3 space-y-1.5 border-t border-white/15 pt-3 text-base">
                 <dt className="font-medium">Kursim pas doganës (vlerësim)</dt>
                 {([["Kosovë", "KS"], ["Shqipëri", "AL"]] as const).map(([name, code]) => (
-                  <dd key={code} className="flex justify-between gap-3 text-sky-100">{name}<span className="font-semibold text-white tabular-nums">+{num(saving(car, code).savingEur)} €</span></dd>
+                  <dd key={code} className="flex justify-between gap-3 text-sky-100">{name}<span className="text-lg font-semibold text-white tabular-nums">+{num(saving(car, code).savingEur)} €</span></dd>
                 ))}
               </dl>
             </div>
@@ -157,6 +157,15 @@ export function HeroAlert({ showcase }: { showcase: HeroCar[] }) {
       </div>
     </article>
   );
+}
+
+/** Diferenca më e madhe nga e njëjta listë që tregon karta. */
+export function SavingChip({ showcase, className }: { showcase: HeroCar[]; className: string }) {
+  const { deals } = useContext(DealsContext);
+  const cars: HeroCar[] = deals.length ? deals : showcase;
+  if (!cars.length) return null;
+  const gap = Math.max(...cars.map((c) => c.marketPriceChf - c.priceChf));
+  return <p className={className}>🎯 −{num(gap)} CHF nën treg{deals.length ? "" : " (shembull)"}</p>;
 }
 
 export function LiveFeed() {

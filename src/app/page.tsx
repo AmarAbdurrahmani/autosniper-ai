@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Backdrop } from "@/components/backdrop";
 import { DealsProvider, HeroAlert, LiveFeed } from "@/components/live-deals";
 import { TelegramLink } from "@/components/telegram-link";
+import { CarStage } from "@/components/car-stage";
 import { Enter, MotionRoot, Reveal, Tilt } from "@/components/motion";
 import { getBotUsername } from "@/lib/bot";
 import { FILTER_LIMITS } from "@/lib/catalog";
@@ -29,8 +30,9 @@ export default async function Home() {
     <MotionRoot>
     <DealsProvider>
       <Backdrop />
-      <main className="py-6 lg:py-[4vh]">
-        <section className="glass-panel border-glow relative mx-auto flex min-h-[82vh] w-[95vw] max-w-7xl flex-col p-6 sm:p-10 md:p-16">
+      <main>
+        <div className="flex min-h-screen w-full items-center justify-center p-3 md:p-6">
+        <section className="glass-panel border-glow relative flex min-h-[92vh] w-full max-w-[1600px] flex-col justify-between p-5 sm:p-8 md:p-14">
           <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
             <span className="text-2xl font-bold tracking-tight">AutoSniper AI</span>
             <nav aria-label="Kryesore" className="order-last flex w-full flex-wrap items-center justify-between gap-x-4 sm:justify-center md:order-none md:w-auto md:gap-8">
@@ -41,8 +43,8 @@ export default async function Home() {
             </nav>
             <TelegramLink username={username} fallback="Hap Telegram" className="btn-white min-h-11! px-5! text-sm">Hap Telegram</TelegramLink>
           </header>
-          <div className="grid flex-1 items-center gap-12 pt-12 lg:grid-cols-[1.25fr_1fr] lg:gap-14">
-            <div>
+          <div className="grid flex-1 items-start gap-12 pt-10 lg:grid-cols-[1.2fr_1fr] lg:gap-14">
+            <div className="lg:sticky lg:top-10 lg:pt-[5vh]">
               <Enter>
                 <p className="flex items-center gap-4 pl-2 font-medium text-emerald-200">
                   <span className="radar" aria-hidden />
@@ -50,12 +52,12 @@ export default async function Home() {
                 </p>
               </Enter>
               <Enter delay={0.12}>
-                <h1 className="mt-6 text-5xl leading-[1.05] font-extrabold tracking-tight text-balance md:text-7xl lg:text-6xl xl:text-7xl">
+                <h1 className="mt-6 text-5xl leading-[1.03] font-extrabold tracking-tight text-balance md:text-7xl lg:text-6xl xl:text-[5.2rem]">
                   Kapi veturat nën çmimin e tregut para të tjerëve
                 </h1>
               </Enter>
               <Enter delay={0.26}>
-                <p className="mt-6 max-w-[46ch] text-lg leading-relaxed text-slate-100 md:text-xl">
+                <p className="mt-6 max-w-2xl text-lg leading-relaxed text-slate-100 md:text-2xl md:leading-relaxed">
                   AutoSniper krahason shpalljet me çmimin e tregut dhe të njofton në Telegram kur një veturë del të paktën 12% më lirë.
                 </p>
               </Enter>
@@ -64,12 +66,14 @@ export default async function Home() {
                 <a href="#ofertat" className="btn-ghost min-h-14! px-8! text-lg">Ofertat Live</a>
               </Enter>
             </div>
-            <Enter delay={0.3} className="w-full max-w-lg justify-self-center lg:justify-self-end">
-              <Tilt><HeroAlert showcase={showcase} /></Tilt>
+            <Enter delay={0.3} className="w-full max-w-xl justify-self-center lg:justify-self-end">
+              <CarStage showcase={showcase} />
+              <Tilt className="mt-4"><HeroAlert showcase={showcase} /></Tilt>
             </Enter>
           </div>
         </section>
-        <div className="mx-auto w-[95vw] max-w-7xl">
+        </div>
+        <div className="mx-auto w-full max-w-[1600px] px-3 md:px-6">
 
         <section id="ofertat" className="scroll-mt-8 pt-24">
           <Reveal>
