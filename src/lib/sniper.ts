@@ -1,10 +1,9 @@
-import { GrammyError, InlineKeyboard } from "grammy";
 import { Prisma, type Filter, type SeenCar, type User } from "@/generated/prisma/client";
 import { analyzeCar } from "./ai";
+import { sendAlert } from "./alerts";
 import { getBot } from "./bot";
-import { MARKET_NAMES, countryOf, findBrand } from "./catalog";
-import { escapeHtml, num } from "./format";
-import { isUnderpriced, landedSaving, valuate, type Listing, type Valuation } from "./pricing";
+import { findBrand } from "./catalog";
+import { isUnderpriced, valuate, type Listing, type Valuation } from "./pricing";
 import { db } from "./prisma";
 import { eurPerChf, searchCars } from "./usedcarapi";
 
@@ -73,56 +72,6 @@ async function scanJob(job: Job, budget: { left: number }): Promise<Array<{ car:
 
 const matches = (f: Filter, car: Listing, job: Job) =>
   f.brand === job.brand && (!f.model || f.model === job.model) && car.year >= f.minYear && car.priceEur <= f.maxPrice;
-
-function alertText(car: SeenCar, filter: Filter): string {
-  const imported = landedSaving(car.priceEur, car.priceEur + car.profitEur, car.year, car.market, filter.country);
-  const discount = Math.round((1 - car.priceChf / car.marketPriceChf) * 100);
-  const country = countryOf(filter.country)!;
-  return [
-    `🎯 <b>${escapeHtml(car.title.slice(0, 200))}</b>`,
-    `📍 ${MARKET_NAMES[car.market] ?? car.market} • ${num(car.km)} km`,
-    "",
-    `💶 <b>${num(car.priceEur)} €</b> (${num(car.priceChf)} CHF)`,
-    `📉 ${discount}% nën treg: −${num(car.marketPriceChf - car.priceChf)} CHF / ${num(car.profitEur)} €`,
-    imported.taxesEur
-      ? `${country.flag} Dogana e vlerësuar: ~${num(imported.taxesEur)} € • totali ~${num(imported.totalEur)} €`
-      : `${country.flag} Pa taksa importi`,
-    `💰 Kursim pas doganës: <b>+${num(imported.savingEur)} €</b>`,
-    `🤖 Vlerësimi AI: <b>${car.dealScore}/100</b>${car.freshMfk ? " • ✅ kontroll teknik i ri" : ""}`,
-    "",
-    escapeHtml(car.summary.slice(0, 400)),
-  ].join("\n");
-}
-
-async function sendAlert(user: User, filter: Filter, car: SeenCar): Promise<boolean> {
-  const { api } = getBot();
-  const options = {
-    parse_mode: "HTML" as const,
-    reply_markup: new InlineKeyboard().url("Hap shpalljen", car.url).row().text("Filtrat e mi", "filters"),
-  };
-  const text = alertText(car, filter);
-  try {
-    if (car.imageUrl) {
-      try {
-        await api.sendPhoto(user.telegramId, car.imageUrl, { caption: text, ...options });
-        return true;
-      } catch (error) {
-        // 400 = Telegram nuk e shkarkoi dot foton; dërgohet vetëm teksti.
-        if (!(error instanceof GrammyError) || error.error_code !== 400) throw error;
-      }
-    }
-    await api.sendMessage(user.telegramId, text, options);
-    return true;
-  } catch (error) {
-    if (error instanceof GrammyError && error.error_code === 403) {
-      // Përdoruesi e bllokoi botin; /start e riaktivizon.
-      await db().user.update({ where: { id: user.id }, data: { isActive: false } });
-    } else {
-      console.error("[sniper] Alarmi nuk u dërgua:", error instanceof Error ? error.message : error);
-    }
-    return false;
-  }
-}
 
 /** Koha minimale mes dy skanimeve, që një cron i shpeshtë të mos e harxhojë kuotën ditore. */
 export const SCAN_MIN_HOURS = 5;
@@ -205,7 +154,7 @@ export async function runSniper() {
       deals++;
       // Një mesazh për përdorues, edhe kur përputhen disa filtra.
       const perUser = new Map(interested.map((f) => [f.userId, f]));
-      for (const f of perUser.values()) if (await sendAlert(f.user, f, saved)) alerts++;
+      for (const f of perUser.values()) if (await sendAlert(getBot().api, f.user, f, saved)) alerts++;
     }),
   );
   for (const p of processed) if (p.status === "rejected") errors.push(p.reason instanceof Error ? p.reason.message : String(p.reason));

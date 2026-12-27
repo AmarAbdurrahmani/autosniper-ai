@@ -51,6 +51,24 @@ export const FILTER_LIMITS = { TRIAL: 3, STARTER: 5, PRO: 25 } as const;
 
 export const findBrand = (slug: string) => CATALOG.find((b) => b.slug === slug);
 
+/**
+ * A i përket titulli i API-së ("2022 BMW 520 d Touring") markës dhe modelit të filtrit?
+ * BMW dhe Mercedes e shkruajnë motorin në vend të serisë: 520 = 5er, "C 220" = c-klasse.
+ */
+export function titleMatches(title: string, brand: string, model: string): boolean {
+  const text = title.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replace(/^\d{4}\s+/, "");
+  const prefix = [brand, brand.replace("-", " ")].find((b) => text.startsWith(`${b} `));
+  if (!prefix) return false;
+  if (!model) return true;
+  const [first = "", second = ""] = text.slice(prefix.length).trim().split(/\s+/);
+  const series = /^(\d)er$/.exec(model)?.[1];
+  if (series) return new RegExp(`^m?${series}\\d\\d`).test(first);
+  const letter = /^([a-z])-klasse$/.exec(model)?.[1];
+  if (letter) return new RegExp(`^${letter}(-klasse|-class|\\d{2,3})?$`).test(first);
+  const plain = (s: string) => s.replaceAll("-", "");
+  return [first, first + second].some((s) => plain(s) === plain(model));
+}
+
 export function modelName(brand: string, model: string): string {
   if (!model) return "të gjitha modelet";
   return findBrand(brand)?.models.find(([s]) => s === model)?.[1] ?? model;

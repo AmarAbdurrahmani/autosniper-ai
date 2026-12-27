@@ -1,5 +1,7 @@
 import { Bot, InlineKeyboard, type Context } from "grammy";
+import { after } from "next/server";
 import type { Plan, User } from "@/generated/prisma/client";
+import { sendMatches } from "./alerts";
 import { CATALOG, COUNTRIES, FILTER_LIMITS, PLAN_PRICES, PRICES, YEARLY_PAID_MONTHS, YEARS, countryOf, findBrand, modelName } from "./catalog";
 import { escapeHtml, num } from "./format";
 import { db } from "./prisma";
@@ -268,6 +270,8 @@ function createBot(token: string) {
     }
     await ctx.answerCallbackQuery(result === "ok" ? "Filtri u ruajt ✅" : "Ky filtër ekziston tashmë");
     await showFilters(ctx, user.id, true);
+    // Pas përgjigjes, që Telegram të mos e ridërgojë klikimin nëse fotot vonojnë.
+    if (result === "ok") after(() => sendMatches(ctx.api, user, input.data));
   });
 
   return bot;

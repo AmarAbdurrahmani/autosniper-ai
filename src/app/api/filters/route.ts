@@ -1,7 +1,12 @@
+import { after } from "next/server";
 import { z } from "zod";
+import { sendMatches } from "@/lib/alerts";
+import { getBot } from "@/lib/bot";
 import { FILTER_LIMITS } from "@/lib/catalog";
 import { currentUser } from "@/lib/session";
 import { addFilter, deleteFilter, filterInput } from "@/lib/users";
+
+export const maxDuration = 30;
 
 const unauthorized = () => Response.json({ code: "session", error: "Hyr përsëri me kod të ri." }, { status: 401 });
 
@@ -23,6 +28,7 @@ export async function POST(request: Request) {
     return Response.json({ code: "limit", error: `Plani yt lejon deri në ${FILTER_LIMITS[user.plan]} filtra.` }, { status: 409 });
   }
   if (result === "duplicate") return Response.json({ code: "duplicate", error: "Ky filtër ekziston tashmë." }, { status: 409 });
+  after(() => sendMatches(getBot().api, user, input.data));
   return Response.json({ ok: true }, { status: 201 });
 }
 
