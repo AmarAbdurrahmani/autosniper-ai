@@ -30,6 +30,8 @@ GET /api/cron/sniper
 Authorization: Bearer <CRON_SECRET>
 ```
 
+Kur shërbimi nuk dërgon header, përdor `/api/cron/sniper?secret=<CRON_SECRET>`: kthen 202 menjëherë dhe skanon në prapavijë.
+
 Çdo skanim bën deri në `SCAN_MAX_REQUESTS` kërkesa. Plani falas i usedcarapi ka 100 kërkesa në ditë,
 ndërsa Pro 5'000. Skanimi çdo minutë me 3 kërkesa kërkon rreth 4'320 në ditë.
 

@@ -1,18 +1,31 @@
+import { after } from "next/server";
 import { safeEqual } from "@/lib/secrets";
 import { missingConfig, runSniper } from "@/lib/sniper";
 
 export const maxDuration = 120;
 
+async function scan() {
+  const result = await runSniper();
+  console.log("[sniper]", JSON.stringify(result));
+  return result;
+}
+
 export async function GET(request: Request) {
   const secret = process.env.CRON_SECRET;
-  if (!secret || !safeEqual(request.headers.get("authorization") ?? "", `Bearer ${secret}`)) {
-    return Response.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  const byHeader = !!secret && safeEqual(request.headers.get("authorization") ?? "", `Bearer ${secret}`);
+  const byQuery = !!secret && safeEqual(new URL(request.url).searchParams.get("secret") ?? "", secret);
+  if (!byHeader && !byQuery) return Response.json({ error: "Unauthorized" }, { status: 401 });
+
   const missing = missingConfig();
   if (missing.length) return Response.json({ error: "Mungojnë variablat", missing }, { status: 503 });
+
+  // Shërbimet e jashtme (cron-job.org) e mbyllin lidhjen pas 30 sekondash, kurse skanimi mund të zgjasë më shumë.
+  if (!byHeader) {
+    after(() => scan().catch((error) => console.error("[sniper]", error)));
+    return Response.json({ started: true }, { status: 202 });
+  }
   try {
-    const result = await runSniper();
-    console.log("[sniper]", JSON.stringify(result));
+    const result = await scan();
     // Nëse çdo kërkesë dështoi, cron-i duhet të duket si i dështuar.
     return Response.json(result, { status: result.scanned === 0 && result.errors.length ? 502 : 200 });
   } catch (error) {
