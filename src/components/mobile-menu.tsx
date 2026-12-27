@@ -32,7 +32,7 @@ export function MobileMenu({ links, username }: { links: ReadonlyArray<readonly 
   }, [open]);
 
   return (
-    <div ref={ref} className="md:hidden">
+    <div ref={ref} className="lg:hidden">
       <button ref={button} type="button" aria-expanded={open} aria-controls="mobile-menu" aria-label={t("nav.menu")} onClick={() => setOpen((o) => !o)} className="btn-ghost size-11 min-h-11! px-0!">
         {open ? <X className="size-5" aria-hidden /> : <Menu className="size-5" aria-hidden />}
       </button>

@@ -1,5 +1,4 @@
 import { ArrowRight, Radar } from "lucide-react";
-import Link from "next/link";
 import { Backdrop } from "@/components/backdrop";
 import { Blob } from "@/components/blob";
 import { DealsProvider, HeroAlert, LiveFeed } from "@/components/live-deals";
@@ -7,10 +6,9 @@ import { TelegramLink } from "@/components/telegram-link";
 import { CustomsCalculator } from "@/components/customs";
 import { FaqAccordion } from "@/components/faq";
 import { Footer } from "@/components/footer";
-import { LanguageSwitcher, T } from "@/components/language";
-import { Logo } from "@/components/logo";
-import { MobileMenu } from "@/components/mobile-menu";
+import { T } from "@/components/language";
 import { Enter, MotionRoot, Reveal, Tilt } from "@/components/motion";
+import { SiteHeader } from "@/components/site-header";
 import { Pricing } from "@/components/pricing";
 import { getBotUsername } from "@/lib/bot";
 import { getShowcase } from "@/lib/showcase";
@@ -18,8 +16,7 @@ import { missingConfig } from "@/lib/sniper";
 
 export const revalidate = 3600;
 
-const NAV = [["#si-funksionon", "nav.how"], ["#ofertat", "nav.live"], ["#cmimet", "nav.pricing"], ["/dashboard", "nav.dashboard"]] as const;
-const PANEL = "glass-panel scroll-mt-4 p-6 sm:p-10 lg:p-14";
+const PANEL = "glass-panel scroll-mt-24 p-6 sm:p-10 lg:p-14";
 const TITLE = "text-4xl leading-none font-semibold tracking-[-0.04em] text-balance md:text-5xl";
 
 export default async function Home() {
@@ -29,24 +26,12 @@ export default async function Home() {
     <MotionRoot>
     <DealsProvider>
       <Backdrop />
+      <SiteHeader username={username} />
       <main className="mx-auto grid w-full grid-cols-1 max-w-none gap-3 overflow-x-clip p-3 md:gap-8 md:p-4">
-        <section id="hero" className="relative isolate flex min-h-[calc(100vh-24px)] flex-col rounded-3xl p-4 sm:p-8 md:min-h-[calc(100vh-32px)] lg:px-14 lg:py-9">
+        <section id="hero" className="relative isolate flex min-h-[calc(100vh-100px)] scroll-mt-24 flex-col rounded-3xl p-4 sm:p-8 md:min-h-[calc(100vh-116px)] lg:px-14 lg:py-6">
           {/* Shtresë më vete, që xhami i kartës brenda të turbullojë sferat saktë. */}
           <div aria-hidden className="glass-panel absolute inset-0 -z-20" />
-          <header className="relative z-20 flex flex-wrap items-center justify-between gap-x-2 gap-y-3 md:gap-x-6">
-            <Logo className="text-lg max-[359px]:text-base md:text-2xl" />
-            <nav className="order-last hidden w-full items-center justify-center gap-x-6 font-medium md:flex lg:order-none lg:w-auto lg:gap-9">
-              {NAV.map(([href, label]) => (
-                <Link key={href} href={href} className="inline-flex min-h-11 items-center whitespace-nowrap text-slate-700 hover:text-slate-900 hover:underline hover:underline-offset-8"><T k={label} /></Link>
-              ))}
-            </nav>
-            <div className="flex items-center gap-2 md:gap-2.5">
-              <LanguageSwitcher />
-              <TelegramLink username={username} fallback="nav.telegram" className="btn-primary hidden min-h-11! px-5! text-sm md:inline-flex"><T k="nav.telegram" /></TelegramLink>
-              <MobileMenu links={NAV} username={username} />
-            </div>
-          </header>
-          <div className="grid flex-1 grid-cols-1 items-center gap-16 pt-14 pb-8 lg:grid-cols-[1.25fr_1fr] lg:gap-16 lg:pt-10">
+          <div className="grid flex-1 grid-cols-1 items-center gap-16 pt-14 pb-8 lg:grid-cols-[1.25fr_1fr] lg:gap-16 lg:pt-8">
             <div>
               <Enter>
                 <p className="flex items-center gap-4 pl-2 font-medium text-emerald-900">
@@ -81,7 +66,7 @@ export default async function Home() {
         </section>
 
         <Reveal>
-          <section id="ofertat" className="glass-panel scroll-mt-4 p-5 sm:p-8 lg:p-10">
+          <section id="ofertat" className="glass-panel scroll-mt-24 p-5 sm:p-8 lg:p-10">
             <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-2">
               <h2 className={TITLE}><T k="feed.title" /></h2>
               <p className="text-lg text-slate-700"><T k="feed.text" /></p>
@@ -105,7 +90,7 @@ export default async function Home() {
           </section>
         </Reveal>
 
-        <section id="cmimet" className="grid scroll-mt-4 grid-cols-1 gap-3 md:grid-cols-2 md:gap-8 xl:grid-cols-[1fr_1.1fr_1.1fr] xl:grid-rows-[auto_1fr]">
+        <section id="cmimet" className="grid scroll-mt-24 grid-cols-1 gap-3 md:grid-cols-2 md:gap-8 xl:grid-cols-[1fr_1.1fr_1.1fr] xl:grid-rows-[auto_1fr]">
           <Reveal className="md:col-span-2 xl:col-span-1 xl:row-span-2">
             <div className="glass-panel flex h-full flex-col justify-between gap-6 p-6 sm:p-10">
               <h2 className={TITLE}><T k="nav.pricing" /></h2>
