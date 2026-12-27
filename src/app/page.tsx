@@ -1,6 +1,7 @@
 import { Check } from "lucide-react";
 import Link from "next/link";
 import { Backdrop } from "@/components/backdrop";
+import { Blob } from "@/components/blob";
 import { DealsProvider, HeroAlert, LiveFeed } from "@/components/live-deals";
 import { TelegramLink } from "@/components/telegram-link";
 import { CustomsCalculator } from "@/components/customs";
@@ -27,9 +28,14 @@ export default async function Home() {
     <MotionRoot>
     <DealsProvider>
       <Backdrop />
-      <main>
-        <div className="flex min-h-screen w-full items-center justify-center p-3 md:p-6">
-        <section className="glass-panel border-glow relative flex min-h-[92vh] w-full max-w-[1600px] flex-col justify-between p-5 sm:p-8 md:p-14">
+      <main className="overflow-x-clip">
+        <div className="flex min-h-screen w-full items-center justify-center p-3 md:p-10">
+        <div className="relative isolate w-full max-w-[1600px]">
+        <Blob className="-top-16 -left-20 w-52 bg-[#2596ff] md:-top-24 md:-left-24 md:w-80" />
+        <Blob className="right-[6%] -bottom-20 w-44 bg-[#3b82f6] md:-bottom-32 md:w-72" />
+        <section className="border-glow relative isolate flex rounded-3xl min-h-[92vh] w-full flex-col justify-between p-5 sm:p-8 md:p-14">
+          {/* Shtresë më vete, që xhami i kartës brenda të turbullojë rrathët saktë. */}
+          <div aria-hidden className="glass-panel absolute inset-0 -z-20" />
           <header className="relative z-20 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
             <span className="text-2xl font-bold tracking-tight">AutoSniper AI</span>
             <nav className="order-last flex w-full flex-wrap items-center justify-between gap-x-4 sm:justify-center md:order-none md:w-auto md:gap-8">
@@ -66,8 +72,10 @@ export default async function Home() {
                 <a href="#ofertat" className="btn-ghost min-h-14! px-8! text-lg"><T k="nav.live" /></a>
               </Enter>
             </div>
-            <Enter delay={0.3} className="w-full max-w-xl justify-self-center lg:justify-self-end">
-              <div className="relative mb-8">
+            <Enter glass delay={0.3} className="w-full max-w-xl justify-self-center lg:justify-self-end">
+              <div className="relative isolate mb-8">
+                <Blob className="-top-10 -right-8 w-36 bg-[#2596ff] md:-top-10 md:-right-14 md:w-52" />
+                <Blob className="-bottom-14 -left-8 w-36 bg-[#3b82f6] md:-left-16 md:w-48" />
                 <Tilt><HeroAlert showcase={showcase} /></Tilt>
                 <p className="chip orb-slow -top-8 left-2 lg:-left-6">⚡ <T k="hero.chip" /></p>
               </div>
@@ -75,7 +83,8 @@ export default async function Home() {
           </div>
         </section>
         </div>
-        <div className="mx-auto w-full max-w-[1600px] px-3 md:px-6">
+        </div>
+        <div className="mx-auto w-full max-w-[1680px] px-3 md:px-10">
 
         <section id="ofertat" className="scroll-mt-8 pt-24">
           <Reveal>
@@ -87,7 +96,9 @@ export default async function Home() {
 
         <section id="si-funksionon" className="scroll-mt-8 pt-24">
           <h2 className="text-3xl font-semibold tracking-tight"><T k="nav.how" /></h2>
-          <Reveal><ol className="glass-panel mt-8 grid gap-8 p-6 sm:p-8 md:grid-cols-3">
+          <Reveal className="relative isolate mt-8">
+          <Blob className="-top-24 right-[12%] w-44 bg-[#2596ff] md:-top-28 md:w-56" />
+          <ol className="glass-panel grid gap-8 p-6 sm:p-8 md:grid-cols-3">
             {(["1", "2", "3"] as const).map((n) => (
               <li key={n}>
                 <span className="text-3xl font-bold text-sky-700">{n}</span>
@@ -101,10 +112,13 @@ export default async function Home() {
         <section id="cmimet" className="scroll-mt-8 pt-24">
           <h2 className="text-3xl font-semibold tracking-tight"><T k="nav.pricing" /></h2>
           <p className="mt-2 text-slate-600"><T k="price.text" /></p>
-          <div className="mt-8 grid gap-5 md:grid-cols-2">
+          <div className="relative isolate mt-10 grid gap-8 md:grid-cols-2">
+            <Blob className="-top-8 -right-20 w-44 bg-[#2596ff] md:-top-28 md:right-[8%] md:w-72" />
+            <Blob className="-bottom-20 -left-16 w-52 bg-[#3b82f6] md:-bottom-24 md:-left-20 md:w-72" />
             {PLANS.map((p, i) => (
               <Reveal key={p.key} delay={i * 0.12}>
-              <article className="glass-panel flex h-full flex-col p-6 sm:p-8">
+              <article className="glass-panel relative flex h-full flex-col p-6 sm:p-8">
+                {p.key === "pro" && <p className="absolute -top-4 left-6 rounded-full bg-blue-600 px-4 py-1.5 text-sm font-semibold text-white shadow-lg shadow-blue-600/25 sm:left-8"><T k="price.badge" /></p>}
                 <h3 className="text-lg font-semibold">{p.name}</h3>
                 <p className="mt-3 text-5xl font-semibold tracking-tight tabular-nums">{p.price}€ <span className="text-base font-normal text-slate-600"><T k="price.period" /></span></p>
                 <p className="mt-3 text-slate-600"><T k={`price.${p.key}`} /></p>
@@ -120,7 +134,7 @@ export default async function Home() {
           </div>
         </section>
 
-        <section id="dogana" className="scroll-mt-8 pt-24">
+        <section id="dogana" className="scroll-mt-8 pt-36">
           <h2 className="text-3xl font-semibold tracking-tight"><T k="calc.title" /></h2>
           <p className="mt-2 text-slate-600"><T k="calc.text" /></p>
           <CustomsCalculator />

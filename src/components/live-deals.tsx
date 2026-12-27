@@ -104,7 +104,7 @@ export function HeroAlert({ showcase }: { showcase: HeroCar[] }) {
       onPointerLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
-      className="relative w-full rounded-3xl border border-white bg-white/80 p-4 shadow-[0_24px_60px_rgba(8,112,184,0.16)] sm:p-5"
+      className="relative w-full rounded-3xl border border-white/90 bg-white/55 p-4 shadow-[0_25px_60px_-15px_rgba(37,150,255,0.18)] backdrop-blur-3xl sm:p-5"
     >
       <div className="flex items-center gap-3">
         <span className="grid size-11 shrink-0 place-items-center rounded-full bg-telegram"><TelegramPlane className="size-6 text-white" /></span>
