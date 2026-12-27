@@ -1,7 +1,7 @@
 "use client";
 
 import { Logo } from "./logo";
-import { Braces, Globe, MessageCircle } from "lucide-react";
+import { Braces, Globe, Mail, MessageCircle } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { MARKET_NAMES_DEFINITE, isLiveMarket } from "@/lib/catalog";
@@ -25,6 +25,7 @@ const LINKEDIN = "M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14
 const GITHUB = "M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2 0 1.9 1.2 1.9 1.2 1 1.8 2.8 1.3 3.5 1 0-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.2.5-2.3 1.3-3.1-.2-.4-.6-1.6 0-3.2 0 0 1-.3 3.4 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.6 1.6.2 2.8 0 3.2.9.8 1.3 1.9 1.3 3.2 0 4.6-2.8 5.6-5.5 5.9.5.4.9 1 .9 2.2v3.3c0 .3.1.7.8.6A12 12 0 0 0 12 .3";
 const CONTACT = [
   [<Globe key="i" className="size-4 shrink-0" aria-hidden />, "amarabdurrahmani.com", CREATOR.portfolio],
+  [<Mail key="i" className="size-4 shrink-0" aria-hidden />, CREATOR.email, `mailto:${CREATOR.email}`],
   [<MessageCircle key="i" className="size-4 shrink-0" aria-hidden />, "WhatsApp +383 48 881 191", CREATOR.whatsapp],
   [<Brand key="i" d={LINKEDIN} />, "LinkedIn", CREATOR.linkedin],
   [<Brand key="i" d={GITHUB} />, "GitHub", CREATOR.github],
@@ -46,7 +47,7 @@ export function Footer({ username }: { username: string | null }) {
   return (
     <footer className="glass-panel p-6 sm:p-10 lg:p-14">
       <Logo />
-      <div className="mt-8 grid gap-10 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="mt-8 grid gap-10 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
         <Column title={t("foot.product")}>
           {([["#si-funksionon", "nav.how"], ["#ofertat", "nav.live"], ["#cmimet", "nav.pricing"]] as const).map(([href, key]) => <li key={href}><a href={href} className={LINK}>{t(key)}</a></li>)}
           <li><Link href="/dashboard" className={LINK}>{t("nav.dashboard")}</Link></li>
@@ -67,7 +68,7 @@ export function Footer({ username }: { username: string | null }) {
         <Column title={t("foot.contact")}>
           <li className="py-1.5 font-medium">{CREATOR.name}</li>
           {CONTACT.map(([icon, text, href]) => (
-            <li key={text}><a href={href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 py-1.5 text-slate-700 hover:text-slate-900 hover:underline hover:underline-offset-4">{icon}{text}</a></li>
+            <li key={text}><a href={href} {...(!href.startsWith("mailto:") && { target: "_blank", rel: "noopener noreferrer" })} className="inline-flex items-center gap-2 py-1.5 text-slate-700 hover:text-slate-900 hover:underline hover:underline-offset-4">{icon}<span className="min-w-0 wrap-anywhere">{text}</span></a></li>
           ))}
         </Column>
       </div>
