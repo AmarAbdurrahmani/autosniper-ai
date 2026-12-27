@@ -43,6 +43,10 @@ export const MARKET_NAMES_DEFINITE: Record<string, string> = {
 const LIVE_MARKETS = ["de", "at", "it", "fr", "nl", "es", "be", "lu"];
 export const isLiveMarket = (market: string) => LIVE_MARKETS.includes(market);
 
+/** Çmimi për 30 ditë në EUR. Plani vjetor paguhet 6 muaj dhe vlen 365 ditë. */
+export const PLAN_PRICES = { starter: 39, pro: 79 } as const;
+export const YEARLY_PAID_MONTHS = 6;
+
 export const FILTER_LIMITS = { TRIAL: 3, STARTER: 5, PRO: 25 } as const;
 
 export const findBrand = (slug: string) => CATALOG.find((b) => b.slug === slug);

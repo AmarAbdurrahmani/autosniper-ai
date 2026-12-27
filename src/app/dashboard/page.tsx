@@ -9,7 +9,7 @@ import { getBotUsername } from "@/lib/bot";
 import { FILTER_LIMITS } from "@/lib/catalog";
 import { currentUser } from "@/lib/session";
 
-export const metadata: Metadata = { title: "Paneli | AutoSniper AI", robots: { index: false }, alternates: { canonical: "/dashboard" } };
+export const metadata: Metadata = { title: "Paneli | AutoRadar AI", robots: { index: false }, alternates: { canonical: "/dashboard" } };
 
 export default async function DashboardPage() {
   const user = await currentUser();

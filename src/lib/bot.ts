@@ -1,11 +1,18 @@
 import { Bot, InlineKeyboard, type Context } from "grammy";
 import type { Plan, User } from "@/generated/prisma/client";
-import { CATALOG, COUNTRIES, FILTER_LIMITS, PRICES, YEARS, countryOf, findBrand, modelName } from "./catalog";
+import { CATALOG, COUNTRIES, FILTER_LIMITS, PLAN_PRICES, PRICES, YEARLY_PAID_MONTHS, YEARS, countryOf, findBrand, modelName } from "./catalog";
 import { escapeHtml, num } from "./format";
 import { db } from "./prisma";
 import { DAY_MS, TRIAL_DAYS, addFilter, deleteFilter, filterInput, issueLoginCode, registerUser } from "./users";
 
-const PLANS = { starter: { plan: "STARTER", price: 39 }, pro: { plan: "PRO", price: 79 } } as const;
+const PLANS = {
+  starter: { plan: "STARTER", price: PLAN_PRICES.starter, days: 30, period: "30 ditë" },
+  pro: { plan: "PRO", price: PLAN_PRICES.pro, days: 30, period: "30 ditë" },
+  starter_yearly: { plan: "STARTER", price: PLAN_PRICES.starter * YEARLY_PAID_MONTHS, days: 365, period: "vit" },
+  pro_yearly: { plan: "PRO", price: PLAN_PRICES.pro * YEARLY_PAID_MONTHS, days: 365, period: "vit" },
+} as const;
+type PlanKey = keyof typeof PLANS;
+const isPlanKey = (key: string): key is PlanKey => Object.hasOwn(PLANS, key);
 
 export const hasAccess = (u: Pick<User, "isActive" | "trialEndsAt">) => u.isActive && u.trialEndsAt > new Date();
 
@@ -13,7 +20,10 @@ const formatDate = (d: Date) =>
   new Intl.DateTimeFormat("sq-AL", { dateStyle: "medium", timeStyle: "short", hourCycle: "h23", timeZone: "Europe/Belgrade" }).format(d);
 
 function plansKeyboard() {
-  return new InlineKeyboard().text("Starter 39€", "plan:starter").text("Pro 79€", "plan:pro");
+  const label = (name: string, key: PlanKey) => [`${name} ${PLANS[key].price}€ / ${PLANS[key].period}`, `plan:${key}`] as const;
+  return new InlineKeyboard()
+    .text(...label("Starter", "starter")).text(...label("Pro", "pro")).row()
+    .text(...label("Starter", "starter_yearly")).text(...label("Pro", "pro_yearly"));
 }
 
 // Gjendja e menusë mbahet në callback_data (max 64 byte), sepse funksionet serverless nuk kanë memorie.
@@ -81,8 +91,8 @@ async function showFilters(ctx: Context, userId: string, edit = false) {
   await (edit ? ctx.editMessageText(text, options) : ctx.reply(text, options));
 }
 
-async function requestPlan(ctx: Context, key: keyof typeof PLANS) {
-  const { plan, price } = PLANS[key];
+async function requestPlan(ctx: Context, key: PlanKey) {
+  const { plan, price, days, period } = PLANS[key];
   const admin = process.env.ADMIN_ID;
   const id = String(ctx.from!.id);
   if (!admin) {
@@ -93,7 +103,7 @@ async function requestPlan(ctx: Context, key: keyof typeof PLANS) {
   // Dështon p.sh. kur admini nuk e ka nisur ende botin; klienti duhet ta dijë që kërkesa nuk shkoi.
   const sent = await ctx.api.sendMessage(
     admin,
-    `Kërkesë për planin <b>${plan}</b> (${price}€)\nPërdoruesi: ${escapeHtml(who)}\n\n<code>/activate ${id} 30 ${plan}</code>`,
+    `Kërkesë për planin <b>${plan}</b> (${price}€ / ${period})\nPërdoruesi: ${escapeHtml(who)}\n\n<code>/activate ${id} ${days} ${plan}</code>`,
     { parse_mode: "HTML" },
   ).then(() => true, (error) => {
     console.error("[plan] Admini nuk u njoftua:", error instanceof Error ? error.message : error);
@@ -103,7 +113,7 @@ async function requestPlan(ctx: Context, key: keyof typeof PLANS) {
     await ctx.reply("Kërkesa për planin nuk u dërgua. Provo përsëri pas pak.");
     return;
   }
-  await ctx.reply(`Kërkesa për planin ${plan} (${price}€ / 30 ditë) u dërgua. Do të të kontaktojmë këtu për pagesën.`);
+  await ctx.reply(`Kërkesa për planin ${plan} (${price}€ / ${period}) u dërgua. Do të të kontaktojmë këtu për pagesën.`);
 }
 
 function mainMenu(user: User) {
@@ -120,7 +130,7 @@ async function showWelcome(ctx: Context, user: User) {
     return;
   }
   await ctx.reply(
-    `<b>Mirë se vjen në AutoSniper AI</b>\n\n` +
+    `<b>Mirë se vjen në AutoRadar AI</b>\n\n` +
       `${planLabel(user)} vlen deri më ${formatDate(user.trialEndsAt)}.\n\n` +
       `Shto një filtër dhe të njoftoj sapo të gjej një veturë të paktën 12% nën treg.\n\n` +
       `/addfilter shto filtër\n/myfilters shiko ose fshi filtrat\n/code kodi për panelin web`,
@@ -150,7 +160,7 @@ function createBot(token: string) {
   pm.command("start", async (ctx) => {
     const user = await registerUser(String(ctx.from.id), ctx.from.username ?? null);
     const wanted = ctx.match.toLowerCase().replace(/^plan_/, "");
-    if (wanted === "starter" || wanted === "pro") {
+    if (isPlanKey(wanted)) {
       await requestPlan(ctx, wanted);
       // Klienti me qasje i vendos filtrat menjëherë; të tjerët presin aktivizimin e planit.
       if (!hasAccess(user)) return;
@@ -206,9 +216,9 @@ function createBot(token: string) {
       .catch(() => ctx.reply("Përdoruesi nuk u njoftua (mund ta ketë bllokuar botin)."));
   });
 
-  pm.callbackQuery(/^plan:(starter|pro)$/, async (ctx) => {
+  pm.callbackQuery(/^plan:((?:starter|pro)(?:_yearly)?)$/, async (ctx) => {
     await ctx.answerCallbackQuery();
-    await requestPlan(ctx, ctx.match[1] as keyof typeof PLANS);
+    await requestPlan(ctx, ctx.match[1] as PlanKey);
   });
 
   pm.callbackQuery(/^d:(.+)$/, async (ctx) => {

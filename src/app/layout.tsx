@@ -10,12 +10,12 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: TITLE,
   description: DESCRIPTION,
-  applicationName: "AutoSniper AI",
+  applicationName: "AutoRadar AI",
   authors: [{ name: CREATOR.name, url: CREATOR.portfolio }],
   creator: CREATOR.name,
   // Adresat me ?market= dhe ?brand= janë pamje të së njëjtës faqe.
   alternates: { canonical: "/" },
-  openGraph: { type: "website", siteName: "AutoSniper AI", url: "/", title: TITLE, description: DESCRIPTION, locale: "sq_AL" },
+  openGraph: { type: "website", siteName: "AutoRadar AI", url: "/", title: TITLE, description: DESCRIPTION, locale: "sq_AL" },
   twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
 };
 export const viewport: Viewport = { themeColor: "#bfdbfe" };

@@ -93,12 +93,12 @@ export function LanguageSwitcher() {
         onClick={() => setOpen((o) => !o)}
         className="btn-ghost min-h-11! px-3.5! text-sm"
       >
-        <Globe className="size-4" aria-hidden />
+        <Globe className="size-4 max-[359px]:hidden" aria-hidden />
         {lang.toUpperCase()}
-        <ChevronDown className={`size-4 transition-transform ${open ? "rotate-180" : ""}`} aria-hidden />
+        <ChevronDown className={`hidden size-4 sm:block transition-transform ${open ? "rotate-180" : ""}`} aria-hidden />
       </button>
       {open && (
-        <ul className="absolute top-full left-0 z-50 mt-2 w-48 rounded-2xl border border-white bg-white/95 p-1.5 shadow-[0_20px_50px_rgba(8,112,184,0.18)] backdrop-blur-xl md:right-0 md:left-auto">
+        <ul className="absolute top-full right-0 z-50 mt-2 w-48 rounded-2xl border border-white bg-white/95 p-1.5 shadow-[0_20px_50px_rgba(8,112,184,0.18)] backdrop-blur-xl">
           {LANGUAGES.map((l) => (
             <li key={l.code}>
               <button

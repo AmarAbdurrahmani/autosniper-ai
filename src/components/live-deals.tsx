@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpRight, Crosshair, ShieldCheck, TrendingDown } from "lucide-react";
+import { ArrowUpRight, ShieldCheck, TrendingDown } from "lucide-react";
 import { AnimatePresence, m } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
@@ -92,7 +92,7 @@ export function HeroAlert({ showcase }: { showcase: HeroCar[] }) {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
 
-  const source: HeroCar[] = real ? deals : showcase;
+  const source: HeroCar[] = real ? deals.slice(0, 5) : showcase;
   // Shpalljet me foto të skaduar kapërcehen, që karta të mos mbetet bosh.
   const usable = source.filter((c) => c.imageUrl && !broken.includes(c.id));
   const cars = usable.length ? usable : source;
@@ -122,7 +122,7 @@ export function HeroAlert({ showcase }: { showcase: HeroCar[] }) {
       <div className="flex items-center gap-3">
         <span className="grid size-11 shrink-0 place-items-center rounded-full bg-telegram"><TelegramPlane className="size-6 text-white" /></span>
         <div className="min-w-0 flex-1">
-          <p className="leading-tight font-semibold">AutoSniper AI</p>
+          <p className="leading-tight font-semibold whitespace-nowrap">AutoRadar AI</p>
           <p className="text-sm text-slate-700">{t("card.from")}</p>
         </div>
         <span className={`rounded-full px-3 py-1 text-xs font-semibold ${deal ? "bg-sky-700 text-white" : "bg-white text-slate-700"}`}>
@@ -187,7 +187,7 @@ export function HeroAlert({ showcase }: { showcase: HeroCar[] }) {
           {t("card.open")} <ArrowUpRight className="size-4" aria-hidden />
         </a>
       </div>
-      <p aria-hidden className="chip float-b right-3 -bottom-7 lg:-right-5"><Crosshair className="size-4 text-blue-700" />{t("card.gap", { n: num(car.marketPriceChf - car.priceChf) })}</p>
+      <p aria-hidden className="chip float-b right-3 -bottom-7 lg:-right-5"><TrendingDown className="size-4 text-blue-700" />{t("card.gap", { n: num(car.marketPriceChf - car.priceChf) })}</p>
     </article>
   );
 }
@@ -245,37 +245,35 @@ function Feed({ status, deals, empty }: State & { empty?: string }) {
       </div>
     );
   }
+  // Te lista e përgjithshme mbahen vetëm rreshta të plotë (4 ose 8); kërkimi me filtër i tregon të gjitha.
+  const shown = empty || deals.length < 4 ? deals : deals.slice(0, deals.length - (deals.length % 4));
   return (
-    <ul className="mt-8 grid gap-3 sm:grid-cols-2 md:gap-4 xl:grid-cols-4">
-      {deals.map((d, i) => {
-        // Me 5 oferta e para zë vendin e katër kartave dhe rrjeti mbushet pa vrima.
-        const lead = i === 0 && deals.length % 4 === 1 && deals.length > 1;
-        return (
-          <li key={d.id} className={lead ? "sm:col-span-2 xl:row-span-2" : ""}>
-            <a href={d.url} target="_blank" rel="noopener noreferrer" className="group flex h-full flex-col rounded-3xl border border-white bg-white/60 p-2.5 transition duration-300 hover:bg-white/85">
-              <div className={`relative overflow-hidden rounded-2xl bg-slate-200 ${lead ? "aspect-[4/3] xl:aspect-auto xl:grow" : "aspect-[16/10]"}`}>
-                {d.imageUrl && <Image src={lead ? large(d.imageUrl) : d.imageUrl} alt="" fill unoptimized className="object-cover transition duration-700 ease-out group-hover:scale-[1.04]" />}
-                <Discount car={d} />
+    <ul className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      {shown.map((d) => (
+        <li key={d.id}>
+          <a href={d.url} target="_blank" rel="noopener noreferrer" className="group flex h-full flex-col overflow-hidden rounded-3xl border border-white bg-white/60 transition duration-300 hover:bg-white/85">
+            <div className="relative h-44 shrink-0 overflow-hidden bg-slate-200">
+              {d.imageUrl && <Image src={d.imageUrl} alt="" fill unoptimized className="object-cover transition duration-700 ease-out group-hover:scale-[1.04]" />}
+              <Discount car={d} />
+            </div>
+            <div className="flex grow flex-col p-4">
+              <div className="flex items-start justify-between gap-3">
+                <h3 className="line-clamp-1 font-semibold tracking-tight">{d.title}</h3>
+                <ArrowUpRight className="mt-1 size-4 shrink-0 text-slate-700 transition duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden />
               </div>
-              <div className={`px-2 pt-4 pb-2 ${lead ? "xl:px-4 xl:pt-5 xl:pb-4" : ""}`}>
-                <div className="flex items-start justify-between gap-3">
-                  <h3 className={`line-clamp-1 font-semibold tracking-tight ${lead ? "text-lg xl:text-2xl" : "text-lg"}`}>{d.title}</h3>
-                  <ArrowUpRight className="mt-1 size-4 shrink-0 text-slate-700 transition duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden />
-                </div>
-                <p className="mt-0.5 text-sm text-slate-700">{country(d.market)} • {d.year} • {num(d.km)} km • {ago(d.createdAt, lang)}</p>
-                <p className={`mt-2 font-semibold tracking-[-0.02em] tabular-nums ${lead ? "text-3xl xl:text-5xl" : "text-2xl"}`}>{prices(d)[0]}</p>
-                {/* Përmbledhja e AI-së ruhet vetëm në shqip. */}
-                {lang === "sq" && <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-slate-700">{d.summary}</p>}
-                <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-700">
-                  <span>AI {d.dealScore}/100</span>
-                  {d.freshMfk && <span className="inline-flex items-center gap-1 text-sky-900"><ShieldCheck className="size-3.5" aria-hidden />{t("feed.inspection")}</span>}
-                  <span>{t("feed.customs", { n: num(saving(d, "KS").taxesEur) })}</span>
-                </p>
-              </div>
-            </a>
-          </li>
-        );
-      })}
+              <p className="mt-0.5 text-sm text-slate-700">{country(d.market)} • {d.year} • {num(d.km)} km • {ago(d.createdAt, lang)}</p>
+              <p className="mt-1.5 text-2xl font-semibold tracking-[-0.02em] tabular-nums">{prices(d)[0]}</p>
+              {/* Përmbledhja e AI-së ruhet vetëm në shqip. */}
+              {lang === "sq" && <p className="mt-1.5 line-clamp-2 text-sm text-slate-700">{d.summary}</p>}
+              <p className="mt-auto flex flex-wrap gap-x-4 gap-y-1 pt-2 text-xs text-slate-700">
+                <span>AI {d.dealScore}/100</span>
+                {d.freshMfk && <span className="inline-flex items-center gap-1 text-sky-900"><ShieldCheck className="size-3.5" aria-hidden />{t("feed.inspection")}</span>}
+                <span>{t("feed.customs", { n: num(saving(d, "KS").taxesEur) })}</span>
+              </p>
+            </div>
+          </a>
+        </li>
+      ))}
     </ul>
   );
 }
