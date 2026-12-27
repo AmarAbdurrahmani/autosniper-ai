@@ -36,9 +36,11 @@ export async function searchCars(params: {
   brand: string;
   model?: string;
   page?: number;
+  /** Kërkesat pa çelës lejohen nga API-ja me limit të ulët; përdoren vetëm për shembujt e faqes. */
+  keyless?: boolean;
 }): Promise<SearchPage> {
   const key = process.env.USEDCARAPI_KEY;
-  if (!key) throw new Error("USEDCARAPI_KEY mungon");
+  if (!key && !params.keyless) throw new Error("USEDCARAPI_KEY mungon");
 
   const url = new URL(`${BASE_URL}/${params.market}/cars`);
   url.searchParams.set("make", params.brand);
@@ -47,8 +49,8 @@ export async function searchCars(params: {
   url.searchParams.set("limit", "50");
 
   const res = await fetch(url, {
-    headers: { "x-api-key": key },
-    cache: "no-store",
+    headers: key ? { "x-api-key": key } : {},
+    ...(params.keyless ? { next: { revalidate: 3600 } } : { cache: "no-store" as const }),
     signal: AbortSignal.timeout(15_000),
   });
   if (!res.ok) {

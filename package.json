@@ -14,9 +14,10 @@
     "test": "node --import tsx --test src/lib/*.test.ts"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^1.25.0",
+    "@google/genai": "^3.12.0",
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
+    "framer-motion": "^15.0.3",
     "grammy": "^1.48.1",
     "lucide-react": "^1.96.0",
     "next": "16.5.3",

@@ -16,7 +16,7 @@ type ActiveFilter = Filter & { user: User };
 interface Job { market: string; brand: string; model: string }
 interface Candidate { car: Listing; valuation: Valuation; job: Job; filters: ActiveFilter[] }
 
-const REQUIRED_ENV = ["DATABASE_URL", "USEDCARAPI_KEY", "ANTHROPIC_API_KEY", "TELEGRAM_BOT_TOKEN"] as const;
+const REQUIRED_ENV = ["DATABASE_URL", "USEDCARAPI_KEY", "GEMINI_API_KEY", "TELEGRAM_BOT_TOKEN"] as const;
 export const missingConfig = () => REQUIRED_ENV.filter((k) => !process.env[k]);
 
 /** ch, xk dhe al nuk janë ende live; përfshihen vetë sapo API-ja të kthejë live: true. */

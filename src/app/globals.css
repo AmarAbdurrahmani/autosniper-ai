@@ -48,16 +48,114 @@ body {
 }
 
 .orb {
-  background: radial-gradient(circle at 32% 24%, #bae6fd 0%, #38bdf8 14%, #0088cc 38%, #064a7d 64%, #03152c 100%);
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 34% 26%, #e0f5ff 0%, #5cc8ff 12%, #1593ff 32%, #0067c5 54%, #06326b 78%, #031631 100%);
   box-shadow:
-    inset -8px -14px 32px rgba(2, 10, 28, 0.65),
-    0 18px 50px rgba(0, 136, 204, 0.35);
-  animation: drift var(--duration) ease-in-out infinite alternate;
+    inset -0.6rem -0.9rem 1.8rem rgba(1, 8, 28, 0.7),
+    inset 0.3rem 0.4rem 1rem rgba(186, 230, 253, 0.45),
+    0 1.2rem 2.6rem rgba(0, 110, 220, 0.4);
 }
 
-@keyframes drift {
+/* Reflektimi i dritës mbi sferë. */
+.orb::before {
+  content: "";
+  position: absolute;
+  top: 9%;
+  left: 18%;
+  width: 34%;
+  height: 20%;
+  border-radius: 9999px;
+  background: radial-gradient(ellipse, rgba(255, 255, 255, 0.85), transparent 70%);
+  rotate: -28deg;
+}
+
+.orb-slow {
+  animation: floatSlow 10s ease-in-out infinite;
+}
+
+.orb-reverse {
+  animation: floatReverse 9s ease-in-out infinite;
+}
+
+@keyframes floatSlow {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(12px, -34px, 0);
+  }
+}
+
+@keyframes floatReverse {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(-14px, 30px, 0);
+  }
+}
+
+/* Drita që udhëton ngadalë përgjatë kornizës së xhamit. */
+@property --glow-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.border-glow::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  padding: 1.5px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: conic-gradient(from var(--glow-angle), transparent 0 62%, #38bdf8 78%, #fff 84%, #38bdf8 90%, transparent 100%);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  animation: glow 9s linear infinite;
+}
+
+@keyframes glow {
   to {
-    transform: translate3d(var(--dx), var(--dy), 0) rotate(8deg);
+    --glow-angle: 360deg;
+  }
+}
+
+.radar {
+  position: relative;
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 9999px;
+  background: #34d399;
+}
+
+.radar::before,
+.radar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 1.5px solid #34d399;
+  animation: radar 2.4s ease-out infinite;
+}
+
+.radar::after {
+  animation-delay: 1.2s;
+}
+
+@keyframes radar {
+  from {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(3.4);
+    opacity: 0;
   }
 }
 

@@ -3,8 +3,11 @@ import Link from "next/link";
 import { Backdrop } from "@/components/backdrop";
 import { DealsProvider, HeroAlert, LiveFeed } from "@/components/live-deals";
 import { TelegramLink } from "@/components/telegram-link";
+import { Enter, MotionRoot, Reveal, Tilt } from "@/components/motion";
 import { getBotUsername } from "@/lib/bot";
 import { FILTER_LIMITS } from "@/lib/catalog";
+import { getShowcase } from "@/lib/showcase";
+import { missingConfig } from "@/lib/sniper";
 
 export const revalidate = 3600;
 
@@ -20,15 +23,17 @@ const PLANS = [
 ];
 
 export default async function Home() {
-  const username = await getBotUsername();
+  const [username, showcase] = await Promise.all([getBotUsername(), getShowcase()]);
+  const scanning = missingConfig().length === 0;
   return (
+    <MotionRoot>
     <DealsProvider>
       <Backdrop />
-      <main className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 lg:py-12">
-        <section className="glass-panel">
-          <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 px-5 pt-6 sm:px-10 sm:pt-8">
-            <span className="text-xl font-bold tracking-tight">AutoSniper AI</span>
-            <nav aria-label="Kryesore" className="order-last flex w-full items-center justify-between gap-1 text-sm sm:justify-center md:order-none md:w-auto md:gap-6">
+      <main className="py-6 lg:py-[4vh]">
+        <section className="glass-panel border-glow relative mx-auto flex min-h-[82vh] w-[95vw] max-w-7xl flex-col p-6 sm:p-10 md:p-16">
+          <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+            <span className="text-2xl font-bold tracking-tight">AutoSniper AI</span>
+            <nav aria-label="Kryesore" className="order-last flex w-full flex-wrap items-center justify-between gap-x-4 sm:justify-center md:order-none md:w-auto md:gap-8">
               {[["#si-funksionon", "Si funksionon"], ["#ofertat", "Ofertat Live"], ["#cmimet", "Çmimet"]].map(([href, label]) => (
                 <a key={href} href={href} className="inline-flex min-h-11 items-center whitespace-nowrap text-slate-100 hover:text-white hover:underline hover:underline-offset-8">{label}</a>
               ))}
@@ -36,29 +41,47 @@ export default async function Home() {
             </nav>
             <TelegramLink username={username} fallback="Hap Telegram" className="btn-white min-h-11! px-5! text-sm">Hap Telegram</TelegramLink>
           </header>
-          <div className="grid items-center gap-10 px-5 pt-10 pb-8 sm:px-10 sm:pb-12 lg:grid-cols-[1.2fr_1fr] lg:gap-12">
+          <div className="grid flex-1 items-center gap-12 pt-12 lg:grid-cols-[1.25fr_1fr] lg:gap-14">
             <div>
-              <h1 className="text-4xl leading-[1.08] font-bold tracking-tight text-balance sm:text-5xl xl:text-6xl">
-                Kapi veturat nën çmimin e tregut para të tjerëve
-              </h1>
-              <p className="mt-5 max-w-[48ch] text-lg leading-relaxed text-slate-100">
-                AutoSniper skanon shpalljet, llogarit çmimin real të tregut dhe të njofton në Telegram kur një veturë del të paktën 12% më lirë.
-              </p>
-              <TelegramLink username={username} className="btn-white mt-8 min-h-14! px-8! text-lg">Fillo 3 Ditë Falas <span aria-hidden>→</span></TelegramLink>
+              <Enter>
+                <p className="flex items-center gap-4 pl-2 font-medium text-emerald-200">
+                  <span className="radar" aria-hidden />
+                  {scanning ? "Skanimi automatik aktiv" : "Lidhur me 8 tregje evropiane"}
+                </p>
+              </Enter>
+              <Enter delay={0.12}>
+                <h1 className="mt-6 text-5xl leading-[1.05] font-extrabold tracking-tight text-balance md:text-7xl lg:text-6xl xl:text-7xl">
+                  Kapi veturat nën çmimin e tregut para të tjerëve
+                </h1>
+              </Enter>
+              <Enter delay={0.26}>
+                <p className="mt-6 max-w-[46ch] text-lg leading-relaxed text-slate-100 md:text-xl">
+                  AutoSniper krahason shpalljet me çmimin e tregut dhe të njofton në Telegram kur një veturë del të paktën 12% më lirë.
+                </p>
+              </Enter>
+              <Enter delay={0.4} className="mt-9 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+                <TelegramLink username={username} className="btn-white min-h-14! px-8! text-lg">Fillo 3 Ditë Falas <span aria-hidden>→</span></TelegramLink>
+                <a href="#ofertat" className="btn-ghost min-h-14! px-8! text-lg">Ofertat Live</a>
+              </Enter>
             </div>
-            <HeroAlert />
+            <Enter delay={0.3} className="w-full max-w-lg justify-self-center lg:justify-self-end">
+              <Tilt><HeroAlert showcase={showcase} /></Tilt>
+            </Enter>
           </div>
         </section>
+        <div className="mx-auto w-[95vw] max-w-7xl">
 
         <section id="ofertat" className="scroll-mt-8 pt-24">
-          <h2 className="text-3xl font-semibold tracking-tight">Live Sniper Feed</h2>
+          <Reveal>
+            <h2 className="text-3xl font-semibold tracking-tight">Live Sniper Feed</h2>
           <p className="mt-2 text-slate-200">Pesë ofertat e fundit të kapura nga sistemi.</p>
-          <LiveFeed />
+            <LiveFeed />
+          </Reveal>
         </section>
 
         <section id="si-funksionon" className="scroll-mt-8 pt-24">
           <h2 className="text-3xl font-semibold tracking-tight">Si funksionon</h2>
-          <ol className="glass-panel mt-8 grid gap-8 p-6 sm:p-8 md:grid-cols-3">
+          <Reveal><ol className="glass-panel mt-8 grid gap-8 p-6 sm:p-8 md:grid-cols-3">
             {STEPS.map((s, i) => (
               <li key={s.title} >
                 <span className="text-3xl font-bold text-sky-300">{i + 1}</span>
@@ -66,15 +89,16 @@ export default async function Home() {
                 <p className="mt-2 leading-relaxed text-slate-200">{s.text}</p>
               </li>
             ))}
-          </ol>
+          </ol></Reveal>
         </section>
 
         <section id="cmimet" className="scroll-mt-8 pt-24">
           <h2 className="text-3xl font-semibold tracking-tight">Çmimet</h2>
           <p className="mt-2 text-slate-200">Tri ditët e para janë falas, me deri në {FILTER_LIMITS.TRIAL} filtra.</p>
           <div className="mt-8 grid gap-5 md:grid-cols-2">
-            {PLANS.map((p) => (
-              <article key={p.key} className="glass-panel flex flex-col p-6 sm:p-8">
+            {PLANS.map((p, i) => (
+              <Reveal key={p.key} delay={i * 0.12}>
+              <article className="glass-panel flex h-full flex-col p-6 sm:p-8">
                 <h3 className="text-lg font-semibold">{p.name}</h3>
                 <p className="mt-3 text-5xl font-semibold tracking-tight tabular-nums">{p.price}€ <span className="text-base font-normal text-slate-200">/ 30 ditë</span></p>
                 <p className="mt-3 text-slate-200">{p.note}</p>
@@ -85,6 +109,7 @@ export default async function Home() {
                 </ul>
                 <TelegramLink username={username} start={p.key} className={`mt-auto ${p.key === "pro" ? "btn-white" : "btn-ghost"}`}>Zgjidh {p.name}</TelegramLink>
               </article>
+              </Reveal>
             ))}
           </div>
         </section>
@@ -92,7 +117,9 @@ export default async function Home() {
         <footer className="mt-24 border-t border-white/10 py-8 text-sm leading-relaxed text-slate-300">
           Çmimi i tregut, fitimi dhe dogana janë vlerësime automatike. Kontrollo veturën dhe tarifat zyrtare para blerjes.
         </footer>
+        </div>
       </main>
     </DealsProvider>
+    </MotionRoot>
   );
 }

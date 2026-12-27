@@ -1,12 +1,13 @@
 "use client";
 
-import { ArrowUpRight, Car, ShieldCheck, TrendingDown } from "lucide-react";
+import { ArrowUpRight, ShieldCheck, TrendingDown } from "lucide-react";
+import { AnimatePresence, m } from "framer-motion";
 import Image from "next/image";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { MARKET_NAMES } from "@/lib/catalog";
 import { num } from "@/lib/format";
 import { landedSaving } from "@/lib/pricing";
-import type { Deal } from "@/lib/stats";
+import type { Deal, HeroCar } from "@/lib/stats";
 import { TelegramPlane } from "./telegram-icon";
 
 type State = { status: "loading" | "ready" | "error"; deals: Deal[] };
@@ -48,12 +49,6 @@ const ago = (iso: string) => {
   return `para ${Math.round(minutes / 1440)} ditësh`;
 };
 
-/** Shfaqet vetëm derisa sistemi të kapë ofertën e parë, gjithmonë me etiketën "Shembull". */
-const EXAMPLE = {
-  title: "VW Golf 7 2.0 TDI", market: "ch", year: 2018, km: 112_000, imageUrl: null,
-  priceEur: 15_029, priceChf: 13_900, marketPriceChf: 16_300, profitEur: 2_595,
-};
-
 type Priced = Pick<Deal, "market" | "priceEur" | "priceChf">;
 /** Çmimi në monedhën e shpalljes i pari, pastaj konvertimi. */
 const prices = (d: Priced) => {
@@ -64,48 +59,102 @@ const prices = (d: Priced) => {
 const saving = (d: Pick<Deal, "market" | "priceEur" | "profitEur" | "year">, to: "KS" | "AL") =>
   landedSaving(d.priceEur, d.priceEur + d.profitEur, d.year, d.market, to);
 
-export function HeroAlert() {
-  const { status, deals } = useContext(DealsContext);
-  const deal = deals[0];
-  if (status === "loading") {
-    return <div className="h-[30rem] w-full animate-pulse rounded-3xl bg-slate-950/50" aria-label="Po ngarkohet alarmi i fundit" />;
-  }
-  const car = deal ?? EXAMPLE;
+const SLIDE_MS = 4000;
+
+/** Kapjet e fundit të sistemit; derisa të ketë të tilla, shpallje reale me etiketën "Shembull". */
+export function HeroAlert({ showcase }: { showcase: HeroCar[] }) {
+  const { deals } = useContext(DealsContext);
+  const real = deals.length > 0;
+  const [broken, setBroken] = useState<string[]>([]);
+  const [index, setIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
+
+  const source: HeroCar[] = real ? deals : showcase;
+  // Shpalljet me foto të skaduar kapërcehen, që karta të mos mbetet bosh.
+  const usable = source.filter((c) => c.imageUrl && !broken.includes(c.id));
+  const cars = usable.length ? usable : source;
+  const count = cars.length;
+
+  useEffect(() => {
+    if (paused || count < 2) return;
+    const timer = setInterval(() => !document.hidden && setIndex((i) => i + 1), SLIDE_MS);
+    return () => clearInterval(timer);
+  }, [paused, count, index]);
+
+  if (!count) return null;
+  const current = index % count;
+  const car = cars[current];
   const [main, converted] = prices(car);
+  const deal = real ? deals.find((d) => d.id === car.id) : undefined;
+
   return (
-    <article className="w-full max-w-md justify-self-end rounded-3xl border border-white/15 bg-slate-950/65 p-4 shadow-2xl shadow-black/40 max-lg:justify-self-center sm:p-5">
+    <article
+      aria-label="Alarm në Telegram"
+      onPointerEnter={() => setPaused(true)}
+      onPointerLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)}
+      onBlur={() => setPaused(false)}
+      className="w-full rounded-3xl border border-white/15 bg-slate-950/65 p-4 shadow-2xl shadow-black/40 sm:p-5"
+    >
       <div className="flex items-center gap-3">
         <span className="grid size-11 shrink-0 place-items-center rounded-full bg-telegram"><TelegramPlane className="size-6 text-white" /></span>
         <div className="min-w-0 flex-1">
           <p className="font-semibold">AutoSniper AI</p>
           <p className="text-sm text-sky-200">Mesazh nga boti</p>
         </div>
-        <span className={`rounded-full px-3 py-1 text-xs font-semibold ${deal ? "bg-telegram text-white" : "bg-white/15 text-white"}`}>
+        <span className={`rounded-full px-3 py-1 text-xs font-semibold text-white ${deal ? "bg-telegram" : "bg-white/15"}`}>
           {deal ? ago(deal.createdAt) : "Shembull"}
         </span>
       </div>
       <div className="mt-4 overflow-hidden rounded-2xl rounded-tl-md bg-[#10263f]">
-        <div className="relative grid aspect-[2/1] place-items-center bg-linear-to-br from-telegram/50 to-[#0a1a30]">
-          {car.imageUrl ? <Image src={car.imageUrl} alt="" fill unoptimized className="object-cover" /> : <Car className="size-20 text-sky-100/80" strokeWidth={1.2} aria-hidden />}
-        </div>
-        <div className="p-4">
-          <h2 className="line-clamp-2 text-lg font-semibold">{car.title}</h2>
-          <p className="mt-0.5 text-sm text-sky-100">{MARKET_NAMES[car.market] ?? car.market} • {car.year} • {num(car.km)} km</p>
-          <p className="mt-3 text-3xl font-bold tabular-nums">{main} <span className="text-base font-normal text-sky-100">{converted}</span></p>
-          <p className="mt-1 text-sm font-medium text-sky-300 tabular-nums">−{num(car.marketPriceChf - car.priceChf)} CHF nën çmimin e tregut</p>
-          <dl className="mt-3 space-y-1.5 border-t border-white/15 pt-3 text-sm">
-            <dt className="font-medium">Kursim pas doganës (vlerësim)</dt>
-            {([["Kosovë", "KS"], ["Shqipëri", "AL"]] as const).map(([name, code]) => (
-              <dd key={code} className="flex justify-between gap-3 text-sky-100">{name}<span className="font-semibold text-white tabular-nums">+{num(saving(car, code).savingEur)} €</span></dd>
-            ))}
-          </dl>
-        </div>
+        <AnimatePresence mode="wait" initial={false}>
+          <m.div
+            key={car.id}
+            initial={{ opacity: 0, x: 70 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -70 }}
+            transition={{ duration: 0.32, ease: "easeInOut" }}
+          >
+            <div className="relative aspect-[16/9] bg-linear-to-br from-telegram/50 to-[#0a1a30]">
+              {car.imageUrl && (
+                <Image
+                  src={car.imageUrl.replace("/480x360.", "/1280x960.")}
+                  alt={car.title}
+                  fill
+                  unoptimized
+                  priority={current === 0}
+                  onError={() => setBroken((b) => [...b, car.id])}
+                  className="object-cover"
+                />
+              )}
+            </div>
+            <div className="p-4 sm:p-5">
+              <h2 className="line-clamp-1 text-lg font-semibold">{car.title}</h2>
+              <p className="mt-0.5 text-sm text-sky-100">{MARKET_NAMES[car.market] ?? car.market} • {car.year} • {num(car.km)} km</p>
+              <p className="mt-3 text-3xl font-bold tabular-nums">{main} <span className="text-base font-normal whitespace-nowrap text-sky-100">{converted}</span></p>
+              <p className="mt-1 text-sm font-medium text-sky-300 tabular-nums">−{num(car.marketPriceChf - car.priceChf)} CHF nën çmimin e tregut</p>
+              <dl className="mt-3 space-y-1.5 border-t border-white/15 pt-3 text-sm">
+                <dt className="font-medium">Kursim pas doganës (vlerësim)</dt>
+                {([["Kosovë", "KS"], ["Shqipëri", "AL"]] as const).map(([name, code]) => (
+                  <dd key={code} className="flex justify-between gap-3 text-sky-100">{name}<span className="font-semibold text-white tabular-nums">+{num(saving(car, code).savingEur)} €</span></dd>
+                ))}
+              </dl>
+            </div>
+          </m.div>
+        </AnimatePresence>
       </div>
-      {deal && (
-        <a href={deal.url} target="_blank" rel="noopener noreferrer" className="mt-2 flex min-h-11 items-center justify-center gap-1 rounded-xl bg-white/10 text-sm font-medium hover:bg-white/20">
+      <div className="mt-2 flex items-center justify-between">
+        <a href={car.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-1 rounded-xl px-2 text-sm font-medium hover:underline">
           Hap shpalljen <ArrowUpRight className="size-4" aria-hidden />
         </a>
-      )}
+        <div className="flex">
+          {cars.map((c, i) => (
+            <button key={c.id} type="button" aria-label={`Vetura ${i + 1} nga ${count}`} aria-current={i === current} onClick={() => setIndex(i)} className="grid h-11 w-6 place-items-center">
+              <span className={`h-1.5 rounded-full transition-all ${i === current ? "w-4 bg-white" : "w-1.5 bg-white/40"}`} />
+            </button>
+          ))}
+        </div>
+      </div>
     </article>
   );
 }

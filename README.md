@@ -1,7 +1,7 @@
 # AutoSniper AI
 
 Gjen vetura të përdorura të paktën 12% nën çmimin e tregut dhe njofton përdoruesit në Telegram.
-Next.js (App Router), Prisma + Postgres, grammY, Claude, usedcarapi.com.
+Next.js (App Router), Prisma + Postgres, grammY, Gemini, usedcarapi.com.
 
 ## Nisja lokale
 
