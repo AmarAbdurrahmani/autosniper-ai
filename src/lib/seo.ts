@@ -2,7 +2,8 @@ import { PLAN_PRICES, YEARLY_PAID_MONTHS } from "./catalog";
 import { CREATOR } from "./creator";
 import { translate } from "./translations";
 
-export const SITE_URL = `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL ?? "autosniper-ai-ten.vercel.app"}`;
+/** Adresa zyrtare; adresa vercel.app mbetet aktive për cron-in dhe linqet e vjetra. */
+export const SITE_URL = "https://radar.usedcarapi.com";
 export const TITLE = "AutoRadar AI | Vetura nën çmimin e tregut nga Evropa";
 export const DESCRIPTION = "AI krahason shpalljet e veturave në 8 shtete evropiane dhe të njofton në Telegram kur një veturë del të paktën 12% nën çmimin e tregut, me doganë të vlerësuar për Kosovë dhe Shqipëri.";
 export const FAQ = ["1", "2", "3", "4"] as const;
