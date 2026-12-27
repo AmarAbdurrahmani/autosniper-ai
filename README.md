@@ -22,8 +22,7 @@ npm run dev
 ### Shpeshtësia e skanimit
 
 Plani Hobby i Vercel lejon vetëm një cron në ditë, prandaj `vercel.json` ka `0 7 * * *`.
-Për skanim çdo minutë: kalo në planin Pro dhe vendos `* * * * *`, ose thirr endpoint-in nga një
-shërbim i jashtëm cron:
+Për skanim më të shpeshtë thirr endpoint-in nga një shërbim i jashtëm cron, p.sh. `0 */6 * * *`:
 
 ```
 GET /api/cron/sniper
@@ -32,8 +31,9 @@ Authorization: Bearer <CRON_SECRET>
 
 Kur shërbimi nuk dërgon header, përdor `/api/cron/sniper?secret=<CRON_SECRET>`: kthen 202 menjëherë dhe skanon në prapavijë.
 
+Lejohet një skanim në 5 orë (`SCAN_MIN_HOURS` në `src/lib/sniper.ts`); thirrjet e tjera kthejnë `{"skipped": true}`.
 Çdo skanim bën deri në `SCAN_MAX_REQUESTS` kërkesa. Plani falas i usedcarapi ka 100 kërkesa në ditë,
-ndërsa Pro 5'000. Skanimi çdo minutë me 3 kërkesa kërkon rreth 4'320 në ditë.
+ndërsa Pro 5'000.
 
 ## Komandat e botit
 

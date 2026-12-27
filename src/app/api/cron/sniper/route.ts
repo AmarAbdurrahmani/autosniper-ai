@@ -1,6 +1,6 @@
 import { after } from "next/server";
 import { safeEqual } from "@/lib/secrets";
-import { missingConfig, runSniper } from "@/lib/sniper";
+import { SCAN_MIN_HOURS, claimScan, missingConfig, runSniper } from "@/lib/sniper";
 
 export const maxDuration = 120;
 
@@ -18,6 +18,14 @@ export async function GET(request: Request) {
 
   const missing = missingConfig();
   if (missing.length) return Response.json({ error: "Mungojnë variablat", missing }, { status: 503 });
+
+  try {
+    // 200, që cron-job.org të mos e çaktivizojë job-in si të dështuar.
+    if (!(await claimScan())) return Response.json({ skipped: true, reason: `Lejohet një skanim në ${SCAN_MIN_HOURS} orë` });
+  } catch (error) {
+    console.error("[sniper]", error);
+    return Response.json({ error: "Skanimi dështoi" }, { status: 500 });
+  }
 
   // Shërbimet e jashtme (cron-job.org) e mbyllin lidhjen pas 30 sekondash, kurse skanimi mund të zgjasë më shumë.
   if (!byHeader) {

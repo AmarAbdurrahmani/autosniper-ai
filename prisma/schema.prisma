@@ -75,3 +75,9 @@ model SeenCar {
 
   @@index([isDeal, createdAt])
 }
+
+/// Një rresht i vetëm: kur nisi skanimi i fundit. Mbron kuotën e usedcarapi.
+model ScanLock {
+  id        Int      @id @default(1)
+  startedAt DateTime @db.Timestamptz(3)
+}

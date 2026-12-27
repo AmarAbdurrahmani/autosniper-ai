@@ -124,6 +124,19 @@ async function sendAlert(user: User, filter: Filter, car: SeenCar): Promise<bool
   }
 }
 
+/** Koha minimale mes dy skanimeve, që një cron i shpeshtë të mos e harxhojë kuotën ditore. */
+export const SCAN_MIN_HOURS = 5;
+
+/** Rezervon skanimin me një komandë të vetme në bazë: nga thirrjet paralele kalon vetëm njëra. */
+export async function claimScan(): Promise<boolean> {
+  const rows = await db().$queryRaw<unknown[]>`
+    INSERT INTO "ScanLock" ("id", "startedAt") VALUES (1, now())
+    ON CONFLICT ("id") DO UPDATE SET "startedAt" = now()
+    WHERE "ScanLock"."startedAt" <= now() - make_interval(hours => ${SCAN_MIN_HOURS}::int)
+    RETURNING "id"`;
+  return rows.length > 0;
+}
+
 export async function runSniper() {
   const filters = await db().filter.findMany({
     where: { user: { isActive: true, trialEndsAt: { gt: new Date() } } },
