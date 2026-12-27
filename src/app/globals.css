@@ -1,0 +1,72 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-night: #040914;
+  --color-telegram: #0088cc;
+  --font-sans: var(--font-rubik);
+}
+
+:root {
+  color-scheme: dark;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--color-night);
+  color: #fff;
+}
+
+:focus-visible {
+  outline: 2px solid #7dd3fc;
+  outline-offset: 3px;
+}
+
+@layer components {
+  .glass {
+    @apply border border-white/15 bg-slate-900/50 shadow-[0_8px_32px_0_rgba(0,136,204,0.18)] backdrop-blur-xl;
+  }
+  .glass-panel {
+    @apply rounded-3xl border border-white/20 bg-slate-900/40 shadow-[0_8px_32px_0_rgba(0,136,204,0.3)] backdrop-blur-2xl;
+    /* Buza e ndritshme e xhamit, më e fortë sipër dhe poshtë. */
+    box-shadow:
+      0 8px 32px 0 rgba(0, 136, 204, 0.3),
+      inset 0 1px 0 rgba(255, 255, 255, 0.45),
+      inset 0 -1px 0 rgba(125, 211, 252, 0.35);
+  }
+  .btn-white {
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-white px-6 font-semibold text-slate-950 transition hover:bg-sky-100 disabled:cursor-not-allowed disabled:opacity-80;
+  }
+  .btn-ghost {
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/25 px-6 font-semibold text-white transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-80;
+  }
+  .field {
+    @apply h-12 w-full rounded-xl border border-white/20 bg-[#0a1424] px-3 text-base text-white;
+  }
+}
+
+.orb {
+  background: radial-gradient(circle at 32% 24%, #bae6fd 0%, #38bdf8 14%, #0088cc 38%, #064a7d 64%, #03152c 100%);
+  box-shadow:
+    inset -8px -14px 32px rgba(2, 10, 28, 0.65),
+    0 18px 50px rgba(0, 136, 204, 0.35);
+  animation: drift var(--duration) ease-in-out infinite alternate;
+}
+
+@keyframes drift {
+  to {
+    transform: translate3d(var(--dx), var(--dy), 0) rotate(8deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

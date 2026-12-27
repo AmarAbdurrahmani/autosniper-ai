@@ -1,0 +1,77 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Plan {
+  TRIAL
+  STARTER
+  PRO
+}
+
+enum Country {
+  CH
+  KS
+  AL
+}
+
+model User {
+  id                 String    @id @default(cuid())
+  telegramId         String    @unique
+  username           String?
+  isActive           Boolean   @default(true)
+  /// Fundi i qasjes: 3 ditë nga regjistrimi, pastaj zgjatet me /activate.
+  trialEndsAt        DateTime
+  plan               Plan      @default(TRIAL)
+  /// Hash i kodit një-përdorimsh për hyrje në /dashboard.
+  loginCodeHash      String?
+  loginCodeExpiresAt DateTime?
+  createdAt          DateTime  @default(now())
+  filters            Filter[]
+}
+
+model Filter {
+  id        String   @id @default(cuid())
+  userId    String
+  brand     String
+  /// Bosh = të gjitha modelet e markës.
+  model     String   @default("")
+  minYear   Int
+  /// Çmimi maksimal i shpalljes në EUR.
+  maxPrice  Int
+  /// Vendi ku do të regjistrohet vetura (përcakton doganën).
+  country   Country
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, brand, model, minYear, maxPrice, country])
+  @@index([brand, model])
+}
+
+model SeenCar {
+  id             String   @id @default(cuid())
+  externalId     String   @unique
+  source         String
+  market         String
+  title          String
+  year           Int
+  km             Int
+  imageUrl       String?
+  priceEur       Int
+  priceChf       Int
+  marketPriceChf Int
+  profitEur      Int
+  /// true vetëm kur AI e ka konfirmuar ofertën.
+  isDeal         Boolean  @default(false)
+  dealScore      Int      @default(0)
+  freshMfk       Boolean  @default(false)
+  summary        String   @default("")
+  url            String
+  createdAt      DateTime @default(now())
+
+  @@index([isDeal, createdAt])
+}
