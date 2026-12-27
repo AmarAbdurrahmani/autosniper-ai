@@ -112,7 +112,7 @@ export function LanguageSwitcher() {
                 }}
                 className="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-left hover:bg-sky-50"
               >
-                <span className="w-6 text-sm font-semibold text-sky-700">{l.code.toUpperCase()}</span>
+                <span className="w-6 text-sm font-semibold text-sky-900">{l.code.toUpperCase()}</span>
                 {l.name}
                 {l.code === lang && <Check className="ml-auto size-4" aria-hidden />}
               </button>

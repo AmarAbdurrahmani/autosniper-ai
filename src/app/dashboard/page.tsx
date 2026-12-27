@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Backdrop } from "@/components/backdrop";
 import { FilterManager, LoginForm } from "@/components/dashboard";
 import { LanguageSwitcher } from "@/components/language";
+import { Logo } from "@/components/logo";
 import { getBotUsername } from "@/lib/bot";
 import { FILTER_LIMITS } from "@/lib/catalog";
 import { currentUser } from "@/lib/session";
@@ -17,7 +18,7 @@ export default async function DashboardPage() {
       <Backdrop />
       <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6">
         <div className="relative z-20 mb-10 flex items-center justify-between">
-        <Link href="/" className="inline-flex min-h-11 items-center gap-2 text-sm text-slate-600 hover:text-slate-900"><ArrowLeft className="size-4" aria-hidden />AutoSniper AI</Link>
+        <Link href="/" className="inline-flex min-h-11 items-center gap-2 text-sm text-slate-700 hover:text-slate-900"><ArrowLeft className="size-4" aria-hidden /><Logo className="text-xl" /></Link>
         <LanguageSwitcher />
         </div>
         {user ? (

@@ -72,7 +72,7 @@ export function Backdrop() {
   return (
     <LazyMotion features={domAnimation} strict>
       <MotionConfig reducedMotion="user">
-        <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-[#f5f7fa]">
+        <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-linear-to-br from-sky-100/80 via-blue-50 to-indigo-100/70">
           <m.div className="absolute inset-0" style={{ opacity }}>
             {ORBS.map((orb, i) => (
               <FloatingOrb key={i} orb={orb} index={i} mouseX={mouseX} mouseY={mouseY} />

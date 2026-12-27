@@ -34,11 +34,11 @@ export function CustomsCalculator() {
       <div aria-live="polite">
         {result ? (
           <dl className="space-y-3">
-            <div className="flex items-baseline justify-between gap-4"><dt className="text-slate-600">{t("calc.taxes")}</dt><dd className="text-2xl font-semibold tabular-nums">~{num(result.taxesEur)} €</dd></div>
-            <div className="flex items-baseline justify-between gap-4 border-t border-slate-200 pt-3"><dt className="text-slate-600">{t("calc.total")}</dt><dd className="text-4xl font-bold tabular-nums">~{num(result.totalEur)} €</dd></div>
+            <div className="flex items-baseline justify-between gap-4"><dt className="text-slate-700">{t("calc.taxes")}</dt><dd className="text-2xl font-semibold whitespace-nowrap tabular-nums">~{num(result.taxesEur)} €</dd></div>
+            <div className="flex items-baseline justify-between gap-4 border-t border-slate-200 pt-3"><dt className="text-slate-700">{t("calc.total")}</dt><dd className="text-4xl font-bold whitespace-nowrap tabular-nums">~{num(result.totalEur)} €</dd></div>
           </dl>
         ) : <p>{t("calc.invalid")}</p>}
-        <p className="mt-4 text-sm leading-relaxed text-slate-600">{t("calc.note")}</p>
+        <p className="mt-4 text-sm leading-relaxed text-slate-700">{t("calc.note")}</p>
       </div>
     </div>
   );

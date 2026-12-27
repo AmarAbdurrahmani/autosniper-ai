@@ -110,7 +110,7 @@ export function HeroAlert({ showcase }: { showcase: HeroCar[] }) {
         <span className="grid size-11 shrink-0 place-items-center rounded-full bg-telegram"><TelegramPlane className="size-6 text-white" /></span>
         <div className="min-w-0 flex-1">
           <p className="font-semibold">AutoSniper AI</p>
-          <p className="text-sm text-slate-600">{t("card.from")}</p>
+          <p className="text-sm text-slate-700">{t("card.from")}</p>
         </div>
         <span className={`rounded-full px-3 py-1 text-xs font-semibold ${deal ? "bg-sky-700 text-white" : "bg-slate-200 text-slate-700"}`}>
           {deal ? ago(deal.createdAt, lang) : t("card.example")}
@@ -140,13 +140,13 @@ export function HeroAlert({ showcase }: { showcase: HeroCar[] }) {
             </div>
             <div className="p-4 sm:p-5">
               <h2 className="line-clamp-1 text-xl font-semibold md:text-2xl">{car.title}</h2>
-              <p className="mt-1 text-base text-slate-600">{country(car.market)} • {car.year} • {num(car.km)} km</p>
-              <p className="mt-3 text-4xl font-bold tabular-nums md:text-5xl">{main} <span className="text-lg font-normal whitespace-nowrap text-slate-600">{converted}</span></p>
-              <p className="mt-2 text-lg font-medium text-sky-700 tabular-nums">−{t("card.below", { n: num(car.marketPriceChf - car.priceChf) })}</p>
+              <p className="mt-1 text-base text-slate-700">{country(car.market)} • {car.year} • {num(car.km)} km</p>
+              <p className="mt-3 text-4xl font-bold tabular-nums md:text-5xl">{main} <span className="text-lg font-normal whitespace-nowrap text-slate-700">{converted}</span></p>
+              <p className="mt-2 text-lg font-medium text-sky-900 tabular-nums">−{t("card.below", { n: num(car.marketPriceChf - car.priceChf) })}</p>
               <dl className="mt-3 space-y-1.5 border-t border-slate-200 pt-3 text-base">
                 <dt className="font-medium">{t("card.saving")}</dt>
                 {(["KS", "AL"] as const).map((code) => (
-                  <dd key={code} className="flex justify-between gap-3 text-slate-600">{country(code)}<span className="text-lg font-semibold text-slate-900 tabular-nums">+{num(saving(car, code).savingEur)} €</span></dd>
+                  <dd key={code} className="flex justify-between gap-3 text-slate-700">{country(code)}<span className="text-lg font-semibold text-slate-900 tabular-nums">+{num(saving(car, code).savingEur)} €</span></dd>
                 ))}
               </dl>
             </div>
@@ -203,7 +203,7 @@ function FilteredFeed() {
     <>
       <p className="mt-6 flex flex-wrap items-center gap-x-4">
         <span className="font-medium">{t("feed.filter", { x: label })}</span>
-        <Link href="/#ofertat" className="inline-flex min-h-11 items-center text-sky-700 underline underline-offset-4">{t("feed.all")}</Link>
+        <Link href="/#ofertat" className="inline-flex min-h-11 items-center text-sky-900 underline underline-offset-4">{t("feed.all")}</Link>
       </p>
       <Feed {...state} empty={empty} />
     </>
@@ -213,13 +213,13 @@ function FilteredFeed() {
 function Feed({ status, deals, empty }: State & { empty?: string }) {
   const { lang, t, country } = useT();
   if (status === "loading") return <Loading />;
-  if (status === "error") return <p role="alert" className="glass-panel mt-8 p-8 text-slate-600">{t("feed.error")}</p>;
+  if (status === "error") return <p role="alert" className="glass-panel mt-8 p-8 text-slate-700">{t("feed.error")}</p>;
   if (!deals.length && empty) return <p className="glass-panel mt-4 p-8 text-lg font-medium">{empty}</p>;
   if (!deals.length) {
     return (
       <div className="glass-panel mt-8 p-8">
         <p className="text-lg font-medium">{t("feed.empty")}</p>
-        <p className="mt-2 max-w-prose text-slate-600">{t("feed.emptyText")}</p>
+        <p className="mt-2 max-w-prose text-slate-700">{t("feed.emptyText")}</p>
       </div>
     );
   }
@@ -233,20 +233,20 @@ function Feed({ status, deals, empty }: State & { empty?: string }) {
             </div>
             <div className="min-w-0">
               <h3 className="line-clamp-1 font-semibold">{d.title}</h3>
-              <p className="mt-1 text-sm text-slate-600">
+              <p className="mt-1 text-sm text-slate-700">
                 {country(d.market)} • {d.year} • {num(d.km)} km • {ago(d.createdAt, lang)}
               </p>
               {/* Përmbledhja e AI-së ruhet vetëm në shqip. */}
-              {lang === "sq" && <p className="mt-2 line-clamp-2 text-sm text-slate-600">{d.summary}</p>}
-              <p className="mt-2 flex flex-wrap gap-x-4 text-xs text-slate-600">
+              {lang === "sq" && <p className="mt-2 line-clamp-2 text-sm text-slate-700">{d.summary}</p>}
+              <p className="mt-2 flex flex-wrap gap-x-4 text-xs text-slate-700">
                 <span>AI {d.dealScore}/100</span>
-                {d.freshMfk && <span className="inline-flex items-center gap-1 text-sky-700"><ShieldCheck className="size-3.5" aria-hidden />{t("feed.inspection")}</span>}
+                {d.freshMfk && <span className="inline-flex items-center gap-1 text-sky-900"><ShieldCheck className="size-3.5" aria-hidden />{t("feed.inspection")}</span>}
                 <span>{t("feed.customs", { n: num(saving(d, "KS").taxesEur) })}</span>
               </p>
             </div>
             <div className="sm:text-right">
               <p className="text-xl font-semibold tabular-nums">{prices(d)[0]}</p>
-              <p className="mt-1 inline-flex items-center gap-1 text-sm font-medium text-sky-700 tabular-nums">
+              <p className="mt-1 inline-flex items-center gap-1 text-sm font-medium text-sky-900 tabular-nums">
                 <TrendingDown className="size-4" aria-hidden />
                 {t("feed.discount", { n: Math.round((1 - d.priceChf / d.marketPriceChf) * 100) })}
               </p>
