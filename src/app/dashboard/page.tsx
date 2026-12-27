@@ -16,8 +16,8 @@ export default async function DashboardPage() {
   return (
     <>
       <Backdrop />
-      <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6">
-        <div className="relative z-20 mb-10 flex items-center justify-between">
+      <main className="mx-auto w-full max-w-6xl px-3 py-3 md:px-4 md:py-4">
+        <div className="glass relative z-20 mb-6 flex items-center justify-between gap-3 rounded-3xl py-2.5 pr-2.5 pl-4">
         <Link href="/" className="inline-flex min-h-11 items-center gap-2 text-sm text-slate-700 hover:text-slate-900"><ArrowLeft className="size-4" aria-hidden /><Logo className="text-xl" /></Link>
         <LanguageSwitcher />
         </div>

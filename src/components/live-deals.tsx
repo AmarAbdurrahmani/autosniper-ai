@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpRight, ShieldCheck, TrendingDown } from "lucide-react";
+import { ArrowUpRight, Crosshair, ShieldCheck, TrendingDown } from "lucide-react";
 import { AnimatePresence, m } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
@@ -68,7 +68,20 @@ const prices = (d: Priced) => {
 const saving = (d: Pick<Deal, "market" | "priceEur" | "profitEur" | "year">, to: "KS" | "AL") =>
   landedSaving(d.priceEur, d.priceEur + d.profitEur, d.year, d.market, to);
 
-const SLIDE_MS = 4000;
+const large = (url: string) => url.replace("/480x360.", "/1280x960.");
+const discount = (d: Pick<Deal, "priceChf" | "marketPriceChf">) => Math.round((1 - d.priceChf / d.marketPriceChf) * 100);
+
+/** Etiketa mbi foto: sa përqind nën treg është vetura. */
+function Discount({ car }: { car: Pick<Deal, "priceChf" | "marketPriceChf"> }) {
+  const { t } = useT();
+  return (
+    <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1.5 text-sm font-semibold text-sky-900 tabular-nums backdrop-blur-md">
+      <TrendingDown className="size-4" aria-hidden />{t("feed.discount", { n: discount(car) })}
+    </span>
+  );
+}
+
+const SLIDE_MS = 5000;
 
 /** Kapjet e fundit të sistemit; derisa të ketë të tilla, shpallje reale me etiketën "Shembull". */
 export function HeroAlert({ showcase }: { showcase: HeroCar[] }) {
@@ -104,73 +117,82 @@ export function HeroAlert({ showcase }: { showcase: HeroCar[] }) {
       onPointerLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
-      className="relative w-full rounded-3xl border border-white/90 bg-white/55 p-4 shadow-[0_25px_60px_-15px_rgba(37,150,255,0.18)] backdrop-blur-3xl sm:p-5"
+      className="glass relative w-full rounded-[2rem] p-4 sm:p-5"
     >
       <div className="flex items-center gap-3">
         <span className="grid size-11 shrink-0 place-items-center rounded-full bg-telegram"><TelegramPlane className="size-6 text-white" /></span>
         <div className="min-w-0 flex-1">
-          <p className="font-semibold">AutoSniper AI</p>
+          <p className="leading-tight font-semibold">AutoSniper AI</p>
           <p className="text-sm text-slate-700">{t("card.from")}</p>
         </div>
-        <span className={`rounded-full px-3 py-1 text-xs font-semibold ${deal ? "bg-sky-700 text-white" : "bg-slate-200 text-slate-700"}`}>
+        <span className={`rounded-full px-3 py-1 text-xs font-semibold ${deal ? "bg-sky-700 text-white" : "bg-white text-slate-700"}`}>
           {deal ? ago(deal.createdAt, lang) : t("card.example")}
         </span>
       </div>
-      <div className="mt-4 overflow-hidden rounded-2xl rounded-tl-md border border-slate-200/80 bg-white">
-        <AnimatePresence mode="wait" initial={false}>
-          <m.div
-            key={car.id}
-            initial={{ opacity: 0, x: 70 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -70 }}
-            transition={{ duration: 0.32, ease: "easeInOut" }}
-          >
-            <div className="relative h-64 md:h-72 bg-linear-to-br from-sky-100 to-slate-200">
-              {car.imageUrl && (
-                <Image
-                  src={car.imageUrl.replace("/480x360.", "/1280x960.")}
-                  alt={car.title}
-                  fill
-                  unoptimized
-                  priority={current === 0}
-                  onError={() => setBroken((b) => [...b, car.id])}
-                  className="object-cover"
-                />
-              )}
-            </div>
-            <div className="p-4 sm:p-5">
-              <h2 className="line-clamp-1 text-xl font-semibold md:text-2xl">{car.title}</h2>
-              <p className="mt-1 text-base text-slate-700">{country(car.market)} • {car.year} • {num(car.km)} km</p>
-              <p className="mt-3 text-4xl font-bold tabular-nums md:text-5xl">{main} <span className="text-lg font-normal whitespace-nowrap text-slate-700">{converted}</span></p>
-              <p className="mt-2 text-lg font-medium text-sky-900 tabular-nums">−{t("card.below", { n: num(car.marketPriceChf - car.priceChf) })}</p>
-              <dl className="mt-3 space-y-1.5 border-t border-slate-200 pt-3 text-base">
-                <dt className="font-medium">{t("card.saving")}</dt>
-                {(["KS", "AL"] as const).map((code) => (
-                  <dd key={code} className="flex justify-between gap-3 text-slate-700">{country(code)}<span className="text-lg font-semibold text-slate-900 tabular-nums">+{num(saving(car, code).savingEur)} €</span></dd>
-                ))}
-              </dl>
-            </div>
-          </m.div>
-        </AnimatePresence>
-      </div>
-      <div className="mt-2 flex items-center justify-between">
-        <a href={car.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-1 rounded-xl px-2 text-sm font-medium hover:underline">
-          {t("card.open")} <ArrowUpRight className="size-4" aria-hidden />
-        </a>
-        <div className="flex">
+      <AnimatePresence mode="wait" initial={false}>
+        <m.div
+          key={car.id}
+          initial={{ opacity: 0, x: 28 }}
+          animate={{ opacity: 1, x: 0 }}
+          exit={{ opacity: 0, x: -20 }}
+          transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
+        >
+          <div className="relative mt-4 h-56 overflow-hidden rounded-3xl bg-linear-to-br from-sky-100 to-slate-200 md:h-64">
+            {car.imageUrl && (
+              <Image
+                src={large(car.imageUrl)}
+                alt={car.title}
+                fill
+                unoptimized
+                priority={current === 0}
+                onError={() => setBroken((b) => [...b, car.id])}
+                className="object-cover"
+              />
+            )}
+            <Discount car={car} />
+          </div>
+          <div className="px-1 pt-4">
+            <h2 className="line-clamp-1 text-xl font-semibold tracking-tight md:text-2xl">{car.title}</h2>
+            <p className="mt-0.5 text-slate-700">{country(car.market)} • {car.year} • {num(car.km)} km</p>
+            <p className="mt-2 text-4xl font-semibold tracking-[-0.025em] tabular-nums md:text-5xl">{main} <span className="text-lg font-normal tracking-normal whitespace-nowrap text-slate-700">{converted}</span></p>
+            <p className="mt-1 font-medium text-sky-900 tabular-nums">−{t("card.below", { n: num(car.marketPriceChf - car.priceChf) })}</p>
+            <p className="mt-4 text-sm font-medium">{t("card.saving")}</p>
+            <dl className="mt-2 grid grid-cols-2 gap-2.5">
+              {(["KS", "AL"] as const).map((code) => (
+                <div key={code} className="rounded-2xl border border-white bg-white/70 px-4 py-2.5">
+                  <dt className="text-sm text-slate-700">{country(code)}</dt>
+                  <dd className="text-xl font-semibold tracking-tight tabular-nums">+{num(saving(car, code).savingEur)} €</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </m.div>
+      </AnimatePresence>
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+        <div className="flex gap-1.5">
           {cars.map((c, i) => (
-            <button key={c.id} type="button" aria-label={t("card.car", { i: i + 1, n: count })} aria-current={i === current} onClick={() => setIndex(i)} className="grid h-11 w-6 place-items-center">
-              <span className={`h-1.5 rounded-full transition-all ${i === current ? "w-4 bg-slate-900" : "w-1.5 bg-slate-400"}`} />
+            <button
+              key={c.id}
+              type="button"
+              aria-label={t("card.car", { i: i + 1, n: count })}
+              aria-current={i === current}
+              onClick={() => setIndex(i)}
+              className={`relative h-11 w-12 overflow-hidden rounded-xl bg-slate-200 transition duration-300 sm:w-14 ${i === current ? "ring-2 ring-blue-600 ring-offset-2" : "opacity-65 hover:opacity-100"}`}
+            >
+              {c.imageUrl && <Image src={c.imageUrl} alt="" fill unoptimized className="object-cover" />}
             </button>
           ))}
         </div>
+        <a href={car.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-1 rounded-xl px-2 text-sm font-semibold hover:underline hover:underline-offset-4">
+          {t("card.open")} <ArrowUpRight className="size-4" aria-hidden />
+        </a>
       </div>
-      <p aria-hidden className="chip orb-reverse right-2 -bottom-9 lg:-right-6">🎯 {t("card.gap", { n: num(car.marketPriceChf - car.priceChf) })}</p>
+      <p aria-hidden className="chip float-b right-3 -bottom-7 lg:-right-5"><Crosshair className="size-4 text-blue-700" />{t("card.gap", { n: num(car.marketPriceChf - car.priceChf) })}</p>
     </article>
   );
 }
 
-const Loading = () => <div className="glass-panel mt-8 h-40 animate-pulse rounded-3xl" aria-label={useT().t("feed.loading")} />;
+const Loading = () => <div className="mt-8 h-72 animate-pulse rounded-3xl bg-white/50" aria-label={useT().t("feed.loading")} />;
 
 export const LiveFeed = () => <Suspense fallback={<Loading />}><FilteredFeed /></Suspense>;
 
@@ -213,47 +235,47 @@ function FilteredFeed() {
 function Feed({ status, deals, empty }: State & { empty?: string }) {
   const { lang, t, country } = useT();
   if (status === "loading") return <Loading />;
-  if (status === "error") return <p role="alert" className="glass-panel mt-8 p-8 text-slate-700">{t("feed.error")}</p>;
-  if (!deals.length && empty) return <p className="glass-panel mt-4 p-8 text-lg font-medium">{empty}</p>;
+  if (status === "error") return <p role="alert" className="mt-6 text-slate-700">{t("feed.error")}</p>;
+  if (!deals.length && empty) return <p className="mt-6 text-lg font-medium">{empty}</p>;
   if (!deals.length) {
     return (
-      <div className="glass-panel mt-8 p-8">
+      <div className="mt-6">
         <p className="text-lg font-medium">{t("feed.empty")}</p>
         <p className="mt-2 max-w-prose text-slate-700">{t("feed.emptyText")}</p>
       </div>
     );
   }
   return (
-    <ul className="glass-panel mt-8 divide-y divide-slate-200/80 rounded-3xl">
-      {deals.map((d) => (
-        <li key={d.id}>
-          <a href={d.url} target="_blank" rel="noopener noreferrer" className="grid gap-4 p-4 transition hover:bg-sky-50/70 sm:grid-cols-[9rem_1fr_auto] sm:items-center sm:p-5">
-            <div className="relative aspect-[16/9] overflow-hidden rounded-xl bg-slate-100 sm:aspect-[4/3]">
-              {d.imageUrl && <Image src={d.imageUrl} alt="" fill unoptimized className="object-cover" />}
-            </div>
-            <div className="min-w-0">
-              <h3 className="line-clamp-1 font-semibold">{d.title}</h3>
-              <p className="mt-1 text-sm text-slate-700">
-                {country(d.market)} • {d.year} • {num(d.km)} km • {ago(d.createdAt, lang)}
-              </p>
-              {/* Përmbledhja e AI-së ruhet vetëm në shqip. */}
-              {lang === "sq" && <p className="mt-2 line-clamp-2 text-sm text-slate-700">{d.summary}</p>}
-              <p className="mt-2 flex flex-wrap gap-x-4 text-xs text-slate-700">
-                <span>AI {d.dealScore}/100</span>
-                {d.freshMfk && <span className="inline-flex items-center gap-1 text-sky-900"><ShieldCheck className="size-3.5" aria-hidden />{t("feed.inspection")}</span>}
-                <span>{t("feed.customs", { n: num(saving(d, "KS").taxesEur) })}</span>
-              </p>
-            </div>
-            <div className="sm:text-right">
-              <p className="text-xl font-semibold tabular-nums">{prices(d)[0]}</p>
-              <p className="mt-1 inline-flex items-center gap-1 text-sm font-medium text-sky-900 tabular-nums">
-                <TrendingDown className="size-4" aria-hidden />
-                {t("feed.discount", { n: Math.round((1 - d.priceChf / d.marketPriceChf) * 100) })}
-              </p>
-            </div>
-          </a>
-        </li>
-      ))}
+    <ul className="mt-8 grid gap-3 sm:grid-cols-2 md:gap-4 xl:grid-cols-4">
+      {deals.map((d, i) => {
+        // Me 5 oferta e para zë vendin e katër kartave dhe rrjeti mbushet pa vrima.
+        const lead = i === 0 && deals.length % 4 === 1 && deals.length > 1;
+        return (
+          <li key={d.id} className={lead ? "sm:col-span-2 xl:row-span-2" : ""}>
+            <a href={d.url} target="_blank" rel="noopener noreferrer" className="group flex h-full flex-col rounded-3xl border border-white bg-white/60 p-2.5 transition duration-300 hover:bg-white/85">
+              <div className={`relative overflow-hidden rounded-2xl bg-slate-200 ${lead ? "aspect-[4/3] xl:aspect-auto xl:grow" : "aspect-[16/10]"}`}>
+                {d.imageUrl && <Image src={lead ? large(d.imageUrl) : d.imageUrl} alt="" fill unoptimized className="object-cover transition duration-700 ease-out group-hover:scale-[1.04]" />}
+                <Discount car={d} />
+              </div>
+              <div className={`px-2 pt-4 pb-2 ${lead ? "xl:px-4 xl:pt-5 xl:pb-4" : ""}`}>
+                <div className="flex items-start justify-between gap-3">
+                  <h3 className={`line-clamp-1 font-semibold tracking-tight ${lead ? "text-lg xl:text-2xl" : "text-lg"}`}>{d.title}</h3>
+                  <ArrowUpRight className="mt-1 size-4 shrink-0 text-slate-700 transition duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden />
+                </div>
+                <p className="mt-0.5 text-sm text-slate-700">{country(d.market)} • {d.year} • {num(d.km)} km • {ago(d.createdAt, lang)}</p>
+                <p className={`mt-2 font-semibold tracking-[-0.02em] tabular-nums ${lead ? "text-3xl xl:text-5xl" : "text-2xl"}`}>{prices(d)[0]}</p>
+                {/* Përmbledhja e AI-së ruhet vetëm në shqip. */}
+                {lang === "sq" && <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-slate-700">{d.summary}</p>}
+                <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-700">
+                  <span>AI {d.dealScore}/100</span>
+                  {d.freshMfk && <span className="inline-flex items-center gap-1 text-sky-900"><ShieldCheck className="size-3.5" aria-hidden />{t("feed.inspection")}</span>}
+                  <span>{t("feed.customs", { n: num(saving(d, "KS").taxesEur) })}</span>
+                </p>
+              </div>
+            </a>
+          </li>
+        );
+      })}
     </ul>
   );
 }

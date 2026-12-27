@@ -2,7 +2,7 @@
 
 @theme inline {
   --color-telegram: #0088cc;
-  --font-sans: var(--font-rubik);
+  --font-sans: var(--font-hanken);
 }
 
 :root {
@@ -14,7 +14,7 @@ html {
 }
 
 body {
-  background: #f5f7fa;
+  background: #dbeafe;
   color: #0f172a;
 }
 
@@ -26,7 +26,11 @@ body {
 @layer components {
   .glass,
   .glass-panel {
-    @apply border border-white/90 bg-white/55 shadow-[0_25px_60px_-15px_rgba(37,150,255,0.18)] backdrop-blur-3xl;
+    @apply border border-white/90 bg-white/55 backdrop-blur-3xl;
+    /* Buza e sipërme e ndritshme i jep xhamit trashësi. */
+    box-shadow:
+      0 25px 60px -15px rgba(30, 64, 175, 0.28),
+      inset 0 1px 0 rgba(255, 255, 255, 0.95);
   }
   .glass-panel {
     @apply rounded-3xl;
@@ -42,28 +46,43 @@ body {
   }
   /* Etiketat e vogla që notojnë rreth kartës në Hero. */
   .chip {
-    @apply pointer-events-none absolute z-10 rounded-2xl border border-white bg-white/90 px-4 py-2.5 text-sm font-semibold whitespace-nowrap text-slate-900 shadow-[0_12px_30px_rgba(8,112,184,0.18)] backdrop-blur-xl sm:text-base;
+    @apply pointer-events-none absolute z-10 inline-flex items-center gap-2 rounded-2xl border border-white bg-white/90 px-4 py-2.5 text-sm font-semibold whitespace-nowrap text-slate-900 shadow-[0_12px_30px_rgba(8,112,184,0.18)] backdrop-blur-xl sm:text-base;
     --float: 0.2;
   }
 }
 
-.orb {
-  position: relative;
-  display: grid;
-  place-items: center;
-  aspect-ratio: 1;
-  border-radius: 9999px;
-  background: radial-gradient(circle at 34% 26%, #ffffff 0%, #f4f9ff 28%, #d7e6f7 58%, #a9c6e6 84%, #8fb4dc 100%);
-  box-shadow:
-    inset -0.5rem -0.7rem 1.4rem rgba(37, 99, 175, 0.22),
-    0 1.2rem 2.4rem rgba(8, 112, 184, 0.22);
+.light-sphere {
+  background: radial-gradient(circle at 32% 26%, #bae6fd 0%, #38bdf8 26%, #0284c7 58%, #2563eb 100%);
 }
 
-.orb-slow {
+/* Sfondi lëviz shumë ngadalë, që drita poshtë xhamit të ndryshojë butë. */
+.drift-a {
+  animation: drift 26s ease-in-out infinite alternate;
+}
+.drift-b {
+  animation: drift 32s ease-in-out infinite alternate-reverse;
+}
+.drift-wave {
+  animation: driftWave 30s ease-in-out infinite alternate;
+}
+
+@keyframes drift {
+  to {
+    transform: translate3d(7vmin, 9vmin, 0);
+  }
+}
+
+@keyframes driftWave {
+  to {
+    transform: translate3d(4%, -5%, 0);
+  }
+}
+
+.float-a {
   animation: floatSlow 10s ease-in-out infinite;
 }
 
-.orb-reverse {
+.float-b {
   animation: floatReverse 9s ease-in-out infinite;
 }
 
@@ -84,31 +103,6 @@ body {
   }
   50% {
     transform: translate3d(calc(-14px * var(--float, 1)), calc(30px * var(--float, 1)), 0);
-  }
-}
-
-/* Drita që udhëton ngadalë përgjatë kornizës së xhamit. */
-@property --glow-angle {
-  syntax: "<angle>";
-  inherits: false;
-  initial-value: 0deg;
-}
-
-.border-glow::before {
-  content: "";
-  position: absolute;
-  inset: -1px;
-  padding: 1.5px;
-  border-radius: inherit;
-  pointer-events: none;
-  background: conic-gradient(from var(--glow-angle), transparent 0 62%, #7dd3fc 78%, #0088cc 84%, #7dd3fc 90%, transparent 100%);
-  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-  animation: glow 9s linear infinite;
-}
-
-@keyframes glow {
-  to {
-    --glow-angle: 360deg;
   }
 }
 

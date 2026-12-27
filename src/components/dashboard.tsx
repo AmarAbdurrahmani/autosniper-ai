@@ -90,7 +90,7 @@ export function FilterManager({ filters, limit, plan, accessUntil, accessUntilSq
   };
   return (
     <>
-      <div className="flex flex-wrap items-end justify-between gap-4">
+      <div className="glass flex flex-wrap items-end justify-between gap-4 rounded-3xl p-6 sm:p-8">
         <div>
           <h1 className="text-3xl font-semibold tracking-tight">{t("dash.filters")}</h1>
           <p className="mt-2 text-slate-700">
@@ -99,8 +99,8 @@ export function FilterManager({ filters, limit, plan, accessUntil, accessUntilSq
         </div>
         <button onClick={() => run("/api/session", "DELETE")} disabled={pending} className="btn-ghost"><LogOut className="size-4" aria-hidden />{t("dash.logout")}</button>
       </div>
-      <ErrorText error={error} />
-      <div className="mt-8 grid items-start gap-6 lg:grid-cols-[1fr_22rem]">
+      {error && <div className="glass mt-4 rounded-3xl px-6 pb-4"><ErrorText error={error} /></div>}
+      <div className="mt-4 grid items-start gap-4 lg:grid-cols-[1fr_22rem]">
         {filters.length ? (
           <ul className="glass divide-y divide-slate-200/80 rounded-3xl">
             {filters.map((f) => {

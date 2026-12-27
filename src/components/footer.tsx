@@ -1,6 +1,5 @@
 "use client";
 
-import { Blob, Wave } from "./blob";
 import { Logo } from "./logo";
 import { Braces, Globe, MessageCircle } from "lucide-react";
 import Link from "next/link";
@@ -45,10 +44,7 @@ export function Footer({ username }: { username: string | null }) {
   const { lang, t, country } = useT();
   const from = (m: string) => (lang === "sq" ? MARKET_NAMES_DEFINITE[m] : country(m));
   return (
-    <div className="relative isolate mt-32 mb-3 md:mb-4">
-    <Blob className="-top-20 left-[38%] w-44 bg-[#38bdf8] md:-top-24 md:w-72" />
-    <Wave className="-bottom-4 h-48 md:h-64" />
-    <footer className="glass-panel p-6 sm:p-10">
+    <footer className="glass-panel p-6 sm:p-10 lg:p-14">
       <Logo />
       <div className="mt-8 grid gap-10 sm:grid-cols-2 lg:grid-cols-5">
         <Column title={t("foot.product")}>
@@ -80,6 +76,5 @@ export function Footer({ username }: { username: string | null }) {
         <p className="mt-1">{t("foot.note")}</p>
       </div>
     </footer>
-    </div>
   );
 }

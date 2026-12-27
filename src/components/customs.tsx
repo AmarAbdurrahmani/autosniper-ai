@@ -16,7 +16,7 @@ export function CustomsCalculator() {
   // "de" përfaqëson çdo treg të BE-së: taksat e importit janë të njëjta.
   const result = valid ? estimateImport(p, y, "de", to) : null;
   return (
-    <div className="glass-panel mt-8 grid gap-8 p-6 sm:p-8 md:grid-cols-2 md:items-center">
+    <div className="mt-8 grid gap-6">
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="block text-sm font-medium">{t("calc.price")}
           <input type="number" inputMode="numeric" min={1} value={price} onChange={(e) => setPrice(e.target.value)} className="field mt-2" />
@@ -31,11 +31,11 @@ export function CustomsCalculator() {
           </select>
         </label>
       </div>
-      <div aria-live="polite">
+      <div aria-live="polite" className="rounded-2xl border border-white bg-white/60 p-5 sm:p-6">
         {result ? (
           <dl className="space-y-3">
             <div className="flex items-baseline justify-between gap-4"><dt className="text-slate-700">{t("calc.taxes")}</dt><dd className="text-2xl font-semibold whitespace-nowrap tabular-nums">~{num(result.taxesEur)} €</dd></div>
-            <div className="flex items-baseline justify-between gap-4 border-t border-slate-200 pt-3"><dt className="text-slate-700">{t("calc.total")}</dt><dd className="text-4xl font-bold whitespace-nowrap tabular-nums">~{num(result.totalEur)} €</dd></div>
+            <div className="flex items-baseline justify-between gap-4 border-t border-slate-200 pt-3"><dt className="text-slate-700">{t("calc.total")}</dt><dd className="text-4xl font-semibold tracking-tight whitespace-nowrap tabular-nums">~{num(result.totalEur)} €</dd></div>
           </dl>
         ) : <p>{t("calc.invalid")}</p>}
         <p className="mt-4 text-sm leading-relaxed text-slate-700">{t("calc.note")}</p>
