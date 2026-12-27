@@ -3,10 +3,15 @@
 import { LogOut, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition, type FormEvent } from "react";
-import { CATALOG, COUNTRIES, PRICES, YEARS, countryOf, findBrand, modelName } from "@/lib/catalog";
+import { CATALOG, COUNTRIES, PRICES, YEARS, findBrand, modelName } from "@/lib/catalog";
 import { num } from "@/lib/format";
+import { isKey, type Key, type Lang } from "@/lib/translations";
+import { useT } from "./language";
 
-async function call(url: string, method: string, body?: unknown): Promise<string | null> {
+/** "Seria 3" shkruhet ndryshe në çdo gjuhë; modelet e tjera janë emra të përveçëm. */
+const localModel = (name: string, lang: Lang) => name.replace(/^Seria /, { sq: "Seria ", en: "Series ", de: "Serie ", fr: "Série ", it: "Serie ", pt: "Série " }[lang]);
+
+async function call(url: string, method: string, body?: unknown): Promise<Key | null> {
   try {
     const res = await fetch(url, {
       method,
@@ -14,15 +19,17 @@ async function call(url: string, method: string, body?: unknown): Promise<string
       body: body ? JSON.stringify(body) : undefined,
     });
     if (res.ok) return null;
-    return ((await res.json().catch(() => null)) as { error?: string } | null)?.error ?? "Diçka shkoi keq. Provo përsëri.";
+    const code = ((await res.json().catch(() => null)) as { code?: string } | null)?.code;
+    const key = `err.${code}`;
+    return isKey(key) ? key : "err.generic";
   } catch {
-    return "Nuk ka lidhje me serverin. Provo përsëri.";
+    return "err.network";
   }
 }
 
 function useAction() {
   const router = useRouter();
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<Key | null>(null);
   const [pending, start] = useTransition();
   const run = (url: string, method: string, body?: unknown) =>
     start(async () => {
@@ -33,10 +40,13 @@ function useAction() {
   return { error, pending, run };
 }
 
-const ErrorText = ({ children }: { children: string | null }) =>
-  children ? <p role="alert" className="mt-4 text-sm text-red-300">{children}</p> : null;
+function ErrorText({ error }: { error: Key | null }) {
+  const { t } = useT();
+  return error ? <p role="alert" className="mt-4 text-sm text-red-300">{t(error)}</p> : null;
+}
 
 export function LoginForm({ username }: { username: string | null }) {
+  const { t } = useT();
   const { error, pending, run } = useAction();
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -44,31 +54,34 @@ export function LoginForm({ username }: { username: string | null }) {
   };
   return (
     <form onSubmit={submit} className="glass mx-auto max-w-md rounded-3xl p-6 sm:p-8">
-      <h1 className="text-2xl font-semibold">Hyr në panel</h1>
+      <h1 className="text-2xl font-semibold">{t("dash.login")}</h1>
       <p className="mt-2 text-slate-200">
-        Shkruaj <span className="font-mono text-sky-300">/code</span> te{" "}
-        {username ? <a className="underline" href={`https://t.me/${username}`} target="_blank" rel="noopener noreferrer">boti në Telegram</a> : "boti në Telegram"} për të marrë ID-në dhe kodin.
+        {t("dash.write")} <span className="font-mono text-sky-300">/code</span> {t("dash.at")}{" "}
+        {username ? <a className="underline" href={`https://t.me/${username}`} target="_blank" rel="noopener noreferrer">{t("dash.bot")}</a> : t("dash.bot")} {t("dash.get")}
       </p>
       <label className="mt-6 block text-sm font-medium" htmlFor="telegramId">Telegram ID</label>
       <input id="telegramId" name="telegramId" required inputMode="numeric" pattern="\d{3,20}" autoComplete="username" className="field mt-2" />
-      <label className="mt-4 block text-sm font-medium" htmlFor="code">Kodi (8 shenja)</label>
+      <label className="mt-4 block text-sm font-medium" htmlFor="code">{t("dash.code")}</label>
       <input id="code" name="code" required minLength={8} maxLength={8} autoComplete="one-time-code" className="field mt-2 font-mono uppercase" />
-      <ErrorText>{error}</ErrorText>
-      <button disabled={pending} className="btn-white mt-6 w-full">{pending ? "Po hyj…" : "Hyr"}</button>
+      <ErrorText error={error} />
+      <button disabled={pending} className="btn-white mt-6 w-full">{pending ? t("dash.entering") : t("dash.enter")}</button>
     </form>
   );
 }
 
 interface FilterView { id: string; brand: string; model: string; minYear: number; maxPrice: number; country: string }
 
-export function FilterManager({ filters, limit, plan, accessUntil, expired }: {
+export function FilterManager({ filters, limit, plan, accessUntil, accessUntilSq, expired }: {
   filters: FilterView[];
   limit: number;
   plan: string;
   accessUntil: string;
+  accessUntilSq: string;
   expired: boolean;
 }) {
+  const { lang, t, country } = useT();
   const { error, pending, run } = useAction();
+  const date = lang === "sq" ? accessUntilSq : new Intl.DateTimeFormat(lang, { dateStyle: "medium", timeZone: "Europe/Belgrade" }).format(new Date(accessUntil));
   const [brand, setBrand] = useState<string>(CATALOG[0].slug);
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -79,26 +92,26 @@ export function FilterManager({ filters, limit, plan, accessUntil, expired }: {
     <>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-semibold tracking-tight">Filtrat e tu</h1>
+          <h1 className="text-3xl font-semibold tracking-tight">{t("dash.filters")}</h1>
           <p className="mt-2 text-slate-200">
-            Plani {plan} • {filters.length} nga {limit} filtra • {expired ? "qasja përfundoi më" : "aktiv deri më"} {accessUntil}
+            {t("dash.status", { plan, n: filters.length, limit })} • {t(expired ? "dash.expired" : "dash.active", { date })}
           </p>
         </div>
-        <button onClick={() => run("/api/session", "DELETE")} disabled={pending} className="btn-ghost"><LogOut className="size-4" aria-hidden />Dil</button>
+        <button onClick={() => run("/api/session", "DELETE")} disabled={pending} className="btn-ghost"><LogOut className="size-4" aria-hidden />{t("dash.logout")}</button>
       </div>
-      <ErrorText>{error}</ErrorText>
+      <ErrorText error={error} />
       <div className="mt-8 grid items-start gap-6 lg:grid-cols-[1fr_22rem]">
         {filters.length ? (
           <ul className="glass divide-y divide-white/10 rounded-3xl">
             {filters.map((f) => {
-              const name = `${findBrand(f.brand)?.name ?? f.brand} ${modelName(f.brand, f.model)}`;
+              const name = `${findBrand(f.brand)?.name ?? f.brand} ${f.model ? localModel(modelName(f.brand, f.model), lang) : `(${t("dash.allModels").toLowerCase()})`}`;
               return (
                 <li key={f.id} className="flex items-center justify-between gap-4 p-5">
                   <div>
                     <p className="font-semibold">{name}</p>
-                    <p className="mt-1 text-sm text-slate-200">nga {f.minYear} • deri {num(f.maxPrice)} € • {countryOf(f.country)?.name}</p>
+                    <p className="mt-1 text-sm text-slate-200">{t("dash.from", { year: f.minYear })} • {t("dash.upTo", { price: num(f.maxPrice) })} • {country(f.country)}</p>
                   </div>
-                  <button aria-label={`Fshi filtrin ${name}`} disabled={pending} onClick={() => run("/api/filters", "DELETE", { id: f.id })} className="grid size-11 shrink-0 place-items-center rounded-full text-slate-200 hover:bg-red-500/20 hover:text-red-200">
+                  <button aria-label={t("dash.delete", { x: name })} disabled={pending} onClick={() => run("/api/filters", "DELETE", { id: f.id })} className="grid size-11 shrink-0 place-items-center rounded-full text-slate-200 hover:bg-red-500/20 hover:text-red-200">
                     <Trash2 className="size-5" aria-hidden />
                   </button>
                 </li>
@@ -106,32 +119,32 @@ export function FilterManager({ filters, limit, plan, accessUntil, expired }: {
             })}
           </ul>
         ) : (
-          <p className="glass rounded-3xl p-8 text-slate-100">Nuk ke ende asnjë filtër. Shto të parin dhe alarmet do të vijnë në Telegram.</p>
+          <p className="glass rounded-3xl p-8 text-slate-100">{t("dash.empty")}</p>
         )}
         <form onSubmit={submit} className="glass space-y-4 rounded-3xl p-6">
-          <h2 className="text-lg font-semibold">Shto filtër</h2>
-          <label className="block text-sm font-medium">Marka
+          <h2 className="text-lg font-semibold">{t("dash.add")}</h2>
+          <label className="block text-sm font-medium">{t("dash.brand")}
             <select name="brand" value={brand} onChange={(e) => setBrand(e.target.value)} className="field mt-2">
               {CATALOG.map((b) => <option key={b.slug} value={b.slug}>{b.name}</option>)}
             </select>
           </label>
-          <label className="block text-sm font-medium">Modeli
+          <label className="block text-sm font-medium">{t("dash.model")}
             <select key={brand} name="model" className="field mt-2">
-              <option value="">Të gjitha modelet</option>
-              {findBrand(brand)?.models.map(([slug, name]) => <option key={slug} value={slug}>{name}</option>)}
+              <option value="">{t("dash.allModels")}</option>
+              {findBrand(brand)?.models.map(([slug, name]) => <option key={slug} value={slug}>{localModel(name, lang)}</option>)}
             </select>
           </label>
-          <label className="block text-sm font-medium">Viti minimal
+          <label className="block text-sm font-medium">{t("dash.minYear")}
             <select name="minYear" defaultValue={2016} className="field mt-2">{YEARS.map((y) => <option key={y}>{y}</option>)}</select>
           </label>
-          <label className="block text-sm font-medium">Çmimi maksimal i shpalljes
+          <label className="block text-sm font-medium">{t("dash.maxPrice")}
             <select name="maxPrice" defaultValue={18000} className="field mt-2">{PRICES.map((p) => <option key={p} value={p}>{num(p)} €</option>)}</select>
           </label>
-          <label className="block text-sm font-medium">Vendi i regjistrimit
-            <select name="country" className="field mt-2">{COUNTRIES.map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}</select>
+          <label className="block text-sm font-medium">{t("dash.country")}
+            <select name="country" className="field mt-2">{COUNTRIES.map((c) => <option key={c.code} value={c.code}>{country(c.code)}</option>)}</select>
           </label>
-          <button disabled={pending || expired} className="btn-white w-full">{pending ? "Po ruhet…" : "Ruaj filtrin"}</button>
-          {expired && <p className="text-sm text-slate-200">Zgjidh një plan në bot për të shtuar filtra.</p>}
+          <button disabled={pending || expired} className="btn-white w-full">{pending ? t("dash.saving") : t("dash.save")}</button>
+          {expired && <p className="text-sm text-slate-200">{t("dash.choosePlan")}</p>}
         </form>
       </div>
     </>

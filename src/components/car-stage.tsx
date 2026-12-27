@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useT } from "./language";
 import { SavingChip } from "./live-deals";
 import type { HeroCar } from "@/lib/stats";
 
@@ -8,6 +9,7 @@ const CHIP = "absolute rounded-2xl border border-white/20 bg-slate-950/70 px-3.5
 
 /** Vetura 3D mbi platformën e xhamit. three.js shkarkohet pas faqes, që teksti të dalë menjëherë. */
 export function CarStage({ showcase }: { showcase: HeroCar[] }) {
+  const { t } = useT();
   const ref = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
 
@@ -34,10 +36,10 @@ export function CarStage({ showcase }: { showcase: HeroCar[] }) {
       <div
         ref={ref}
         role="img"
-        aria-label="Veturë sportive blu 3D që vozit mbi një platformë xhami"
+        aria-label={t("hero.car")}
         className={`absolute inset-0 transition-opacity duration-1000 ${ready ? "opacity-100" : "opacity-0"}`}
       />
-      <p className={`${CHIP} top-1 left-0`}>⚡ Skanim automatik • 8 shtete</p>
+      <p className={`${CHIP} top-1 left-0`}>⚡ {t("hero.chip")}</p>
       <SavingChip showcase={showcase} className={`${CHIP} right-0 bottom-1`} />
     </div>
   );

@@ -90,12 +90,53 @@ async function requestPlan(ctx: Context, key: keyof typeof PLANS) {
     return;
   }
   const who = ctx.from!.username ? `@${ctx.from!.username}` : ctx.from!.first_name;
-  await ctx.api.sendMessage(
+  // Dështon p.sh. kur admini nuk e ka nisur ende botin; klienti duhet ta dijë që kërkesa nuk shkoi.
+  const sent = await ctx.api.sendMessage(
     admin,
     `Kërkesë për planin <b>${plan}</b> (${price}€)\nPërdoruesi: ${escapeHtml(who)}\n\n<code>/activate ${id} 30 ${plan}</code>`,
     { parse_mode: "HTML" },
-  );
+  ).then(() => true, (error) => {
+    console.error("[plan] Admini nuk u njoftua:", error instanceof Error ? error.message : error);
+    return false;
+  });
+  if (!sent) {
+    await ctx.reply("Kërkesa për planin nuk u dërgua. Provo përsëri pas pak.");
+    return;
+  }
   await ctx.reply(`Kërkesa për planin ${plan} (${price}€ / 30 ditë) u dërgua. Do të të kontaktojmë këtu për pagesën.`);
+}
+
+function mainMenu(user: User) {
+  return new InlineKeyboard()
+    .text("➕ Shto Filtër", "a:").text("📋 Filtrat e Mi", "filters").row()
+    .text(user.plan === "TRIAL" ? `📊 Statusi / ${TRIAL_DAYS} Ditë Falas` : "📊 Statusi", "status");
+}
+
+const planLabel = (user: User) => (user.plan === "TRIAL" ? `Prova ${TRIAL_DAYS}-ditore` : `Plani ${user.plan}`);
+
+async function showWelcome(ctx: Context, user: User) {
+  if (!hasAccess(user)) {
+    await ctx.reply("Qasja jote ka përfunduar. Zgjidh një plan për të vazhduar me alarmet.", { reply_markup: plansKeyboard() });
+    return;
+  }
+  await ctx.reply(
+    `<b>Mirë se vjen në AutoSniper AI</b>\n\n` +
+      `${planLabel(user)} vlen deri më ${formatDate(user.trialEndsAt)}.\n\n` +
+      `Shto një filtër dhe të njoftoj sapo të gjej një veturë të paktën 12% nën treg.\n\n` +
+      `/addfilter shto filtër\n/myfilters shiko ose fshi filtrat\n/code kodi për panelin web`,
+    { parse_mode: "HTML", reply_markup: mainMenu(user) },
+  );
+}
+
+async function showStatus(ctx: Context, user: User) {
+  const used = await db().filter.count({ where: { userId: user.id } });
+  const active = hasAccess(user);
+  await ctx.reply(
+    `<b>Statusi yt</b>\n\n${planLabel(user)}: ${active ? "aktiv deri më" : "përfundoi më"} ${formatDate(user.trialEndsAt)}\n` +
+      `Filtra: ${used} nga ${FILTER_LIMITS[user.plan]}` +
+      (user.plan === "PRO" ? "" : `\n\nStarter lejon ${FILTER_LIMITS.STARTER} filtra, Pro ${FILTER_LIMITS.PRO}.`),
+    { parse_mode: "HTML", reply_markup: user.plan === "PRO" && active ? mainMenu(user) : plansKeyboard() },
+  );
 }
 
 function createBot(token: string) {
@@ -108,23 +149,13 @@ function createBot(token: string) {
 
   pm.command("start", async (ctx) => {
     const user = await registerUser(String(ctx.from.id), ctx.from.username ?? null);
-    const wanted = ctx.match.toLowerCase();
+    const wanted = ctx.match.toLowerCase().replace(/^plan_/, "");
     if (wanted === "starter" || wanted === "pro") {
       await requestPlan(ctx, wanted);
-      return;
+      // Klienti me qasje i vendos filtrat menjëherë; të tjerët presin aktivizimin e planit.
+      if (!hasAccess(user)) return;
     }
-    if (!hasAccess(user)) {
-      await ctx.reply("Qasja jote ka përfunduar. Zgjidh një plan për të vazhduar me alarmet.", { reply_markup: plansKeyboard() });
-      return;
-    }
-    await ctx.reply(
-      `<b>Mirë se vjen në AutoSniper AI</b>\n\n` +
-        (user.plan === "TRIAL" ? `Prova ${TRIAL_DAYS}-ditore` : `Plani ${user.plan}`) +
-        ` vlen deri më ${formatDate(user.trialEndsAt)}.\n\n` +
-        `Shto një filtër dhe të njoftoj sapo të gjej një veturë të paktën 12% nën treg.\n\n` +
-        `/addfilter shto filtër\n/myfilters shiko ose fshi filtrat\n/code kodi për panelin web`,
-      { parse_mode: "HTML", reply_markup: new InlineKeyboard().text("➕ Shto filtrin e parë", "a:") },
-    );
+    await showWelcome(ctx, user);
   });
 
   pm.command("addfilter", async (ctx) => {
@@ -185,6 +216,12 @@ function createBot(token: string) {
     const deleted = user ? await deleteFilter(user.id, ctx.match[1]) : false;
     await ctx.answerCallbackQuery(deleted ? "Filtri u fshi" : "Filtri nuk ekziston më");
     if (deleted) await showFilters(ctx, user!.id, true);
+  });
+
+  pm.callbackQuery("status", async (ctx) => {
+    await ctx.answerCallbackQuery();
+    const user = await requireUser(ctx);
+    if (user) await showStatus(ctx, user);
   });
 
   pm.callbackQuery("filters", async (ctx) => {

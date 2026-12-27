@@ -5,6 +5,7 @@ export const CATALOG = [
   { slug: "bmw", name: "BMW", models: [["1er", "Seria 1"], ["3er", "Seria 3"], ["5er", "Seria 5"], ["x1", "X1"], ["x3", "X3"], ["x5", "X5"]] },
   { slug: "mercedes-benz", name: "Mercedes-Benz", models: [["a-klasse", "A-Class"], ["c-klasse", "C-Class"], ["e-klasse", "E-Class"], ["glc", "GLC"], ["cla", "CLA"]] },
   { slug: "skoda", name: "Škoda", models: [["octavia", "Octavia"], ["superb", "Superb"], ["fabia", "Fabia"], ["kodiaq", "Kodiaq"], ["karoq", "Karoq"]] },
+  { slug: "porsche", name: "Porsche", models: [["911", "911"], ["macan", "Macan"], ["cayenne", "Cayenne"], ["panamera", "Panamera"], ["taycan", "Taycan"]] },
   { slug: "toyota", name: "Toyota", models: [["corolla", "Corolla"], ["rav4", "RAV4"], ["yaris", "Yaris"], ["c-hr", "C-HR"]] },
   { slug: "ford", name: "Ford", models: [["focus", "Focus"], ["kuga", "Kuga"], ["fiesta", "Fiesta"], ["mondeo", "Mondeo"]] },
   { slug: "opel", name: "Opel", models: [["astra", "Astra"], ["insignia", "Insignia"], ["corsa", "Corsa"], ["mokka", "Mokka"]] },
@@ -31,6 +32,16 @@ export const MARKET_NAMES: Record<string, string> = {
   ch: "Zvicër", de: "Gjermani", at: "Austri", it: "Itali", fr: "Francë",
   nl: "Holandë", be: "Belgjikë", es: "Spanjë", lu: "Luksemburg", xk: "Kosovë", al: "Shqipëri",
 };
+
+/** Trajta e shquar për fjali si "Vetura nga Gjermania". */
+export const MARKET_NAMES_DEFINITE: Record<string, string> = {
+  ch: "Zvicra", de: "Gjermania", at: "Austria", it: "Italia", fr: "Franca",
+  nl: "Holanda", be: "Belgjika", es: "Spanja", lu: "Luksemburgu", xk: "Kosova", al: "Shqipëria",
+};
+
+/** Tregjet me të dhëna live te usedcarapi.com. */
+const LIVE_MARKETS = ["de", "at", "it", "fr", "nl", "es", "be", "lu"];
+export const isLiveMarket = (market: string) => LIVE_MARKETS.includes(market);
 
 export const FILTER_LIMITS = { TRIAL: 3, STARTER: 5, PRO: 25 } as const;
 
