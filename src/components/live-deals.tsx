@@ -104,19 +104,19 @@ export function HeroAlert({ showcase }: { showcase: HeroCar[] }) {
       onPointerLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
-      className="w-full rounded-3xl border border-white/15 bg-slate-950/65 p-4 shadow-2xl shadow-black/40 sm:p-5"
+      className="relative w-full rounded-3xl border border-white bg-white/80 p-4 shadow-[0_24px_60px_rgba(8,112,184,0.16)] sm:p-5"
     >
       <div className="flex items-center gap-3">
         <span className="grid size-11 shrink-0 place-items-center rounded-full bg-telegram"><TelegramPlane className="size-6 text-white" /></span>
         <div className="min-w-0 flex-1">
           <p className="font-semibold">AutoSniper AI</p>
-          <p className="text-sm text-sky-200">{t("card.from")}</p>
+          <p className="text-sm text-slate-600">{t("card.from")}</p>
         </div>
-        <span className={`rounded-full px-3 py-1 text-xs font-semibold text-white ${deal ? "bg-telegram" : "bg-white/15"}`}>
+        <span className={`rounded-full px-3 py-1 text-xs font-semibold ${deal ? "bg-sky-700 text-white" : "bg-slate-200 text-slate-700"}`}>
           {deal ? ago(deal.createdAt, lang) : t("card.example")}
         </span>
       </div>
-      <div className="mt-4 overflow-hidden rounded-2xl rounded-tl-md bg-[#10263f]">
+      <div className="mt-4 overflow-hidden rounded-2xl rounded-tl-md border border-slate-200/80 bg-white">
         <AnimatePresence mode="wait" initial={false}>
           <m.div
             key={car.id}
@@ -125,7 +125,7 @@ export function HeroAlert({ showcase }: { showcase: HeroCar[] }) {
             exit={{ opacity: 0, x: -70 }}
             transition={{ duration: 0.32, ease: "easeInOut" }}
           >
-            <div className="relative h-64 md:h-72 bg-linear-to-br from-telegram/50 to-[#0a1a30]">
+            <div className="relative h-64 md:h-72 bg-linear-to-br from-sky-100 to-slate-200">
               {car.imageUrl && (
                 <Image
                   src={car.imageUrl.replace("/480x360.", "/1280x960.")}
@@ -140,13 +140,13 @@ export function HeroAlert({ showcase }: { showcase: HeroCar[] }) {
             </div>
             <div className="p-4 sm:p-5">
               <h2 className="line-clamp-1 text-xl font-semibold md:text-2xl">{car.title}</h2>
-              <p className="mt-1 text-base text-sky-100">{country(car.market)} • {car.year} • {num(car.km)} km</p>
-              <p className="mt-3 text-4xl font-bold tabular-nums md:text-5xl">{main} <span className="text-lg font-normal whitespace-nowrap text-sky-100">{converted}</span></p>
-              <p className="mt-2 text-lg font-medium text-sky-300 tabular-nums">−{t("card.below", { n: num(car.marketPriceChf - car.priceChf) })}</p>
-              <dl className="mt-3 space-y-1.5 border-t border-white/15 pt-3 text-base">
+              <p className="mt-1 text-base text-slate-600">{country(car.market)} • {car.year} • {num(car.km)} km</p>
+              <p className="mt-3 text-4xl font-bold tabular-nums md:text-5xl">{main} <span className="text-lg font-normal whitespace-nowrap text-slate-600">{converted}</span></p>
+              <p className="mt-2 text-lg font-medium text-sky-700 tabular-nums">−{t("card.below", { n: num(car.marketPriceChf - car.priceChf) })}</p>
+              <dl className="mt-3 space-y-1.5 border-t border-slate-200 pt-3 text-base">
                 <dt className="font-medium">{t("card.saving")}</dt>
                 {(["KS", "AL"] as const).map((code) => (
-                  <dd key={code} className="flex justify-between gap-3 text-sky-100">{country(code)}<span className="text-lg font-semibold text-white tabular-nums">+{num(saving(car, code).savingEur)} €</span></dd>
+                  <dd key={code} className="flex justify-between gap-3 text-slate-600">{country(code)}<span className="text-lg font-semibold text-slate-900 tabular-nums">+{num(saving(car, code).savingEur)} €</span></dd>
                 ))}
               </dl>
             </div>
@@ -160,23 +160,14 @@ export function HeroAlert({ showcase }: { showcase: HeroCar[] }) {
         <div className="flex">
           {cars.map((c, i) => (
             <button key={c.id} type="button" aria-label={t("card.car", { i: i + 1, n: count })} aria-current={i === current} onClick={() => setIndex(i)} className="grid h-11 w-6 place-items-center">
-              <span className={`h-1.5 rounded-full transition-all ${i === current ? "w-4 bg-white" : "w-1.5 bg-white/40"}`} />
+              <span className={`h-1.5 rounded-full transition-all ${i === current ? "w-4 bg-slate-900" : "w-1.5 bg-slate-400"}`} />
             </button>
           ))}
         </div>
       </div>
+      <p aria-hidden className="chip orb-reverse right-2 -bottom-9 lg:-right-6">🎯 {t("card.gap", { n: num(car.marketPriceChf - car.priceChf) })}</p>
     </article>
   );
-}
-
-/** Diferenca më e madhe nga e njëjta listë që tregon karta. */
-export function SavingChip({ showcase, className }: { showcase: HeroCar[]; className: string }) {
-  const { deals } = useContext(DealsContext);
-  const { t } = useT();
-  const cars: HeroCar[] = deals.length ? deals : showcase;
-  if (!cars.length) return null;
-  const gap = Math.max(...cars.map((c) => c.marketPriceChf - c.priceChf));
-  return <p className={className}>🎯 {t("card.gap", { n: num(gap) })}{deals.length ? "" : ` (${t("card.example").toLowerCase()})`}</p>;
 }
 
 const Loading = () => <div className="glass-panel mt-8 h-40 animate-pulse rounded-3xl" aria-label={useT().t("feed.loading")} />;
@@ -212,7 +203,7 @@ function FilteredFeed() {
     <>
       <p className="mt-6 flex flex-wrap items-center gap-x-4">
         <span className="font-medium">{t("feed.filter", { x: label })}</span>
-        <Link href="/#ofertat" className="inline-flex min-h-11 items-center text-sky-300 underline underline-offset-4">{t("feed.all")}</Link>
+        <Link href="/#ofertat" className="inline-flex min-h-11 items-center text-sky-700 underline underline-offset-4">{t("feed.all")}</Link>
       </p>
       <Feed {...state} empty={empty} />
     </>
@@ -222,40 +213,40 @@ function FilteredFeed() {
 function Feed({ status, deals, empty }: State & { empty?: string }) {
   const { lang, t, country } = useT();
   if (status === "loading") return <Loading />;
-  if (status === "error") return <p role="alert" className="glass-panel mt-8 p-8 text-slate-100">{t("feed.error")}</p>;
+  if (status === "error") return <p role="alert" className="glass-panel mt-8 p-8 text-slate-600">{t("feed.error")}</p>;
   if (!deals.length && empty) return <p className="glass-panel mt-4 p-8 text-lg font-medium">{empty}</p>;
   if (!deals.length) {
     return (
       <div className="glass-panel mt-8 p-8">
         <p className="text-lg font-medium">{t("feed.empty")}</p>
-        <p className="mt-2 max-w-prose text-slate-200">{t("feed.emptyText")}</p>
+        <p className="mt-2 max-w-prose text-slate-600">{t("feed.emptyText")}</p>
       </div>
     );
   }
   return (
-    <ul className="glass-panel mt-8 divide-y divide-white/10 rounded-3xl">
+    <ul className="glass-panel mt-8 divide-y divide-slate-200/80 rounded-3xl">
       {deals.map((d) => (
         <li key={d.id}>
-          <a href={d.url} target="_blank" rel="noopener noreferrer" className="grid gap-4 p-4 transition hover:bg-white/5 sm:grid-cols-[9rem_1fr_auto] sm:items-center sm:p-5">
-            <div className="relative aspect-[16/9] overflow-hidden rounded-xl bg-white/5 sm:aspect-[4/3]">
+          <a href={d.url} target="_blank" rel="noopener noreferrer" className="grid gap-4 p-4 transition hover:bg-sky-50/70 sm:grid-cols-[9rem_1fr_auto] sm:items-center sm:p-5">
+            <div className="relative aspect-[16/9] overflow-hidden rounded-xl bg-slate-100 sm:aspect-[4/3]">
               {d.imageUrl && <Image src={d.imageUrl} alt="" fill unoptimized className="object-cover" />}
             </div>
             <div className="min-w-0">
               <h3 className="line-clamp-1 font-semibold">{d.title}</h3>
-              <p className="mt-1 text-sm text-slate-200">
+              <p className="mt-1 text-sm text-slate-600">
                 {country(d.market)} • {d.year} • {num(d.km)} km • {ago(d.createdAt, lang)}
               </p>
               {/* Përmbledhja e AI-së ruhet vetëm në shqip. */}
-              {lang === "sq" && <p className="mt-2 line-clamp-2 text-sm text-slate-200">{d.summary}</p>}
-              <p className="mt-2 flex flex-wrap gap-x-4 text-xs text-slate-200">
+              {lang === "sq" && <p className="mt-2 line-clamp-2 text-sm text-slate-600">{d.summary}</p>}
+              <p className="mt-2 flex flex-wrap gap-x-4 text-xs text-slate-600">
                 <span>AI {d.dealScore}/100</span>
-                {d.freshMfk && <span className="inline-flex items-center gap-1 text-sky-300"><ShieldCheck className="size-3.5" aria-hidden />{t("feed.inspection")}</span>}
+                {d.freshMfk && <span className="inline-flex items-center gap-1 text-sky-700"><ShieldCheck className="size-3.5" aria-hidden />{t("feed.inspection")}</span>}
                 <span>{t("feed.customs", { n: num(saving(d, "KS").taxesEur) })}</span>
               </p>
             </div>
             <div className="sm:text-right">
               <p className="text-xl font-semibold tabular-nums">{prices(d)[0]}</p>
-              <p className="mt-1 inline-flex items-center gap-1 text-sm font-medium text-sky-300 tabular-nums">
+              <p className="mt-1 inline-flex items-center gap-1 text-sm font-medium text-sky-700 tabular-nums">
                 <TrendingDown className="size-4" aria-hidden />
                 {t("feed.discount", { n: Math.round((1 - d.priceChf / d.marketPriceChf) * 100) })}
               </p>

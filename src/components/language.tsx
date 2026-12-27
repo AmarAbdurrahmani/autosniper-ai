@@ -98,7 +98,7 @@ export function LanguageSwitcher() {
         <ChevronDown className={`size-4 transition-transform ${open ? "rotate-180" : ""}`} aria-hidden />
       </button>
       {open && (
-        <ul className="absolute top-full left-0 z-50 mt-2 w-48 rounded-2xl border border-white/20 bg-[#0a1a30]/95 p-1.5 shadow-2xl shadow-black/50 backdrop-blur-xl md:right-0 md:left-auto">
+        <ul className="absolute top-full left-0 z-50 mt-2 w-48 rounded-2xl border border-white bg-white/95 p-1.5 shadow-[0_20px_50px_rgba(8,112,184,0.18)] backdrop-blur-xl md:right-0 md:left-auto">
           {LANGUAGES.map((l) => (
             <li key={l.code}>
               <button
@@ -110,9 +110,9 @@ export function LanguageSwitcher() {
                   setOpen(false);
                   button.current?.focus();
                 }}
-                className="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-left hover:bg-white/10"
+                className="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-left hover:bg-sky-50"
               >
-                <span className="w-6 text-sm font-semibold text-sky-300">{l.code.toUpperCase()}</span>
+                <span className="w-6 text-sm font-semibold text-sky-700">{l.code.toUpperCase()}</span>
                 {l.name}
                 {l.code === lang && <Check className="ml-auto size-4" aria-hidden />}
               </button>

@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   openGraph: { type: "website", siteName: "AutoSniper AI", url: "/", title: TITLE, description: DESCRIPTION, locale: "sq_AL" },
   twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
 };
-export const viewport: Viewport = { themeColor: "#040914" };
+export const viewport: Viewport = { themeColor: "#f8fafc" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

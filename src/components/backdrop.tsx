@@ -41,7 +41,7 @@ function FloatingOrb({ orb, index, mouseX, mouseY }: { orb: Orb; index: number; 
           className={`orb ${index % 2 ? "orb-reverse" : "orb-slow"} ${orb.depth < 0.5 ? "blur-[2px]" : ""}`}
           style={{ width: `clamp(${orb.size * 0.6}rem, ${orb.size * 1.1}vw, ${orb.size}rem)`, animationDuration: `${orb.seconds}s` }}
         >
-          <TelegramPlane className="w-[42%] text-white drop-shadow-[0_3px_6px_rgba(2,20,50,0.55)]" />
+          <TelegramPlane className="w-[42%] text-[#0088cc]" />
         </div>
       </m.div>
     </m.div>
@@ -57,7 +57,7 @@ export function Backdrop() {
 
   // Poshtë Hero-s sferat zbehen, që titujt mbi to të lexohen qartë.
   const { scrollY } = useScroll();
-  const opacity = useTransform(scrollY, [200, 800], [1, 0.3]);
+  const opacity = useTransform(scrollY, [200, 800], [0.4, 0.2]);
 
   useEffect(() => {
     if (!window.matchMedia("(hover: hover) and (prefers-reduced-motion: no-preference)").matches) return;
@@ -72,9 +72,10 @@ export function Backdrop() {
   return (
     <LazyMotion features={domAnimation} strict>
       <MotionConfig reducedMotion="user">
-        <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-linear-to-br from-night via-[#06264a] to-night">
-          <div className="absolute -top-60 right-0 size-[48rem] rounded-full bg-[radial-gradient(circle,rgba(56,189,248,0.32),transparent_68%)]" />
-          <div className="absolute -bottom-60 -left-20 size-[44rem] rounded-full bg-[radial-gradient(circle,rgba(0,136,204,0.38),transparent_68%)]" />
+        <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-linear-to-b from-white to-[#eff6ff]">
+          <div className="absolute -top-40 -right-20 size-[42rem] rounded-full bg-[#38bdf8] opacity-25 blur-3xl" />
+          <div className="absolute top-1/3 left-1/4 size-[26rem] rounded-full bg-[#60a5fa] opacity-15 blur-3xl" />
+          <div className="absolute -bottom-52 -left-32 size-[40rem] rounded-full bg-[#60a5fa] opacity-25 blur-3xl" />
           <m.div className="absolute inset-0" style={{ opacity }}>
             {ORBS.map((orb, i) => (
               <FloatingOrb key={i} orb={orb} index={i} mouseX={mouseX} mouseY={mouseY} />

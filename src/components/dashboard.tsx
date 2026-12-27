@@ -42,7 +42,7 @@ function useAction() {
 
 function ErrorText({ error }: { error: Key | null }) {
   const { t } = useT();
-  return error ? <p role="alert" className="mt-4 text-sm text-red-300">{t(error)}</p> : null;
+  return error ? <p role="alert" className="mt-4 text-sm text-red-700">{t(error)}</p> : null;
 }
 
 export function LoginForm({ username }: { username: string | null }) {
@@ -55,8 +55,8 @@ export function LoginForm({ username }: { username: string | null }) {
   return (
     <form onSubmit={submit} className="glass mx-auto max-w-md rounded-3xl p-6 sm:p-8">
       <h1 className="text-2xl font-semibold">{t("dash.login")}</h1>
-      <p className="mt-2 text-slate-200">
-        {t("dash.write")} <span className="font-mono text-sky-300">/code</span> {t("dash.at")}{" "}
+      <p className="mt-2 text-slate-600">
+        {t("dash.write")} <span className="font-mono text-sky-700">/code</span> {t("dash.at")}{" "}
         {username ? <a className="underline" href={`https://t.me/${username}`} target="_blank" rel="noopener noreferrer">{t("dash.bot")}</a> : t("dash.bot")} {t("dash.get")}
       </p>
       <label className="mt-6 block text-sm font-medium" htmlFor="telegramId">Telegram ID</label>
@@ -64,7 +64,7 @@ export function LoginForm({ username }: { username: string | null }) {
       <label className="mt-4 block text-sm font-medium" htmlFor="code">{t("dash.code")}</label>
       <input id="code" name="code" required minLength={8} maxLength={8} autoComplete="one-time-code" className="field mt-2 font-mono uppercase" />
       <ErrorText error={error} />
-      <button disabled={pending} className="btn-white mt-6 w-full">{pending ? t("dash.entering") : t("dash.enter")}</button>
+      <button disabled={pending} className="btn-primary mt-6 w-full">{pending ? t("dash.entering") : t("dash.enter")}</button>
     </form>
   );
 }
@@ -93,7 +93,7 @@ export function FilterManager({ filters, limit, plan, accessUntil, accessUntilSq
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-3xl font-semibold tracking-tight">{t("dash.filters")}</h1>
-          <p className="mt-2 text-slate-200">
+          <p className="mt-2 text-slate-600">
             {t("dash.status", { plan, n: filters.length, limit })} • {t(expired ? "dash.expired" : "dash.active", { date })}
           </p>
         </div>
@@ -102,16 +102,16 @@ export function FilterManager({ filters, limit, plan, accessUntil, accessUntilSq
       <ErrorText error={error} />
       <div className="mt-8 grid items-start gap-6 lg:grid-cols-[1fr_22rem]">
         {filters.length ? (
-          <ul className="glass divide-y divide-white/10 rounded-3xl">
+          <ul className="glass divide-y divide-slate-200/80 rounded-3xl">
             {filters.map((f) => {
               const name = `${findBrand(f.brand)?.name ?? f.brand} ${f.model ? localModel(modelName(f.brand, f.model), lang) : `(${t("dash.allModels").toLowerCase()})`}`;
               return (
                 <li key={f.id} className="flex items-center justify-between gap-4 p-5">
                   <div>
                     <p className="font-semibold">{name}</p>
-                    <p className="mt-1 text-sm text-slate-200">{t("dash.from", { year: f.minYear })} • {t("dash.upTo", { price: num(f.maxPrice) })} • {country(f.country)}</p>
+                    <p className="mt-1 text-sm text-slate-600">{t("dash.from", { year: f.minYear })} • {t("dash.upTo", { price: num(f.maxPrice) })} • {country(f.country)}</p>
                   </div>
-                  <button aria-label={t("dash.delete", { x: name })} disabled={pending} onClick={() => run("/api/filters", "DELETE", { id: f.id })} className="grid size-11 shrink-0 place-items-center rounded-full text-slate-200 hover:bg-red-500/20 hover:text-red-200">
+                  <button aria-label={t("dash.delete", { x: name })} disabled={pending} onClick={() => run("/api/filters", "DELETE", { id: f.id })} className="grid size-11 shrink-0 place-items-center rounded-full text-slate-600 hover:bg-red-50 hover:text-red-700">
                     <Trash2 className="size-5" aria-hidden />
                   </button>
                 </li>
@@ -119,7 +119,7 @@ export function FilterManager({ filters, limit, plan, accessUntil, accessUntilSq
             })}
           </ul>
         ) : (
-          <p className="glass rounded-3xl p-8 text-slate-100">{t("dash.empty")}</p>
+          <p className="glass rounded-3xl p-8 text-slate-600">{t("dash.empty")}</p>
         )}
         <form onSubmit={submit} className="glass space-y-4 rounded-3xl p-6">
           <h2 className="text-lg font-semibold">{t("dash.add")}</h2>
@@ -143,8 +143,8 @@ export function FilterManager({ filters, limit, plan, accessUntil, accessUntilSq
           <label className="block text-sm font-medium">{t("dash.country")}
             <select name="country" className="field mt-2">{COUNTRIES.map((c) => <option key={c.code} value={c.code}>{country(c.code)}</option>)}</select>
           </label>
-          <button disabled={pending || expired} className="btn-white w-full">{pending ? t("dash.saving") : t("dash.save")}</button>
-          {expired && <p className="text-sm text-slate-200">{t("dash.choosePlan")}</p>}
+          <button disabled={pending || expired} className="btn-primary w-full">{pending ? t("dash.saving") : t("dash.save")}</button>
+          {expired && <p className="text-sm text-slate-600">{t("dash.choosePlan")}</p>}
         </form>
       </div>
     </>

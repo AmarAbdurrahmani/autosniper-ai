@@ -17,7 +17,7 @@ const API = [
   ["UsedCarAPI Documentation", "https://www.usedcarapi.com/#docs"],
   ["Car Listings JSON Schema", "https://www.usedcarapi.com/docs#fields"],
 ] as const;
-const LINK = "inline-block py-1.5 text-slate-200 hover:text-white hover:underline hover:underline-offset-4";
+const LINK = "inline-block py-1.5 text-slate-600 hover:text-slate-900 hover:underline hover:underline-offset-4";
 
 const Brand = ({ d }: { d: string }) => <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden className="size-4 shrink-0"><path d={d} /></svg>;
 const LINKEDIN = "M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.23 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.23 0z";
@@ -65,12 +65,12 @@ export function Footer({ username }: { username: string | null }) {
         <Column title={t("foot.contact")}>
           <li className="py-1.5 font-medium">{CREATOR.name}</li>
           {CONTACT.map(([icon, text, href]) => (
-            <li key={text}><a href={href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 py-1.5 text-slate-200 hover:text-white hover:underline hover:underline-offset-4">{icon}{text}</a></li>
+            <li key={text}><a href={href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 py-1.5 text-slate-600 hover:text-slate-900 hover:underline hover:underline-offset-4">{icon}{text}</a></li>
           ))}
         </Column>
       </div>
-      <div className="mt-10 border-t border-white/10 pt-6 text-sm leading-relaxed text-slate-300">
-        <p className="font-medium text-white">AutoSniper AI. {t("foot.about")}</p>
+      <div className="mt-10 border-t border-slate-200 pt-6 text-sm leading-relaxed text-slate-600">
+        <p className="font-medium text-slate-900">AutoSniper AI. {t("foot.about")}</p>
         <p className="mt-1">{t("foot.note")}</p>
       </div>
     </footer>
